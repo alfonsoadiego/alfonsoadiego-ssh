@@ -138,6 +138,19 @@ proyectos:
       Bubble Tea, Lip Gloss y Harmonica.
     tecnologias: [Go, Wish, Bubble Tea, Lip Gloss, Harmonica]
     enlace: ssh alfonsoadiego.es
+  - nombre: Training Log
+    descripcion: >-
+      Mi calendario de entrenamiento. El plan vive en un YAML y las
+      actividades llegan solas de Strava (OAuth y webhook); cada sesión
+      planificada se cuadra con lo que hice ese día y se marca como hecha,
+      a medias o pendiente. Con mapa de las rutas.
+    tecnologias: [Astro, Node.js, Strava API, Leaflet, YAML]
+  - nombre: Transcriber
+    descripcion: >-
+      Captura el audio de cualquier fuente de PipeWire, lo transcribe en
+      local con Whisper (en directo o después, separando quién habla) y
+      genera el acta de la reunión con Claude. Con interfaz web, CLI y TUI.
+    tecnologias: [Python, faster-whisper, pyannote, PipeWire, Claude, Docker]
   - nombre: Nube autoalojada
     descripcion: >-
       Mi laboratorio en casa: Kubernetes propio con GitOps, inicio de
