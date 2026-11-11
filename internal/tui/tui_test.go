@@ -147,33 +147,6 @@ func TestTemasCompletos(t *testing.T) {
 	}
 }
 
-// ---------- retrato ----------
-
-func TestRetrato(t *testing.T) {
-	if AnchoRetrato() != 26 || len(luz) != 30 {
-		t.Fatalf("retrato de %d×%d, se esperaba 26×30", AnchoRetrato(), len(luz))
-	}
-	e := nuevosEstilos(renderer(), Temas[0])
-	lineas := strings.Split(e.retrato(1), "\n")
-	if len(lineas) != 15 {
-		t.Errorf("30 píxeles de alto son 15 líneas de medios bloques; hay %d", len(lineas))
-	}
-	for _, l := range lineas {
-		if w := lipgloss.Width(l); w != 26 {
-			t.Errorf("línea de %d columnas", w)
-		}
-	}
-	vacio := ansi.Strip(e.retrato(-1))
-	if strings.Contains(vacio, "▀") {
-		t.Error("con revelado < 0 no debería verse ningún píxel")
-	}
-	lleno := strings.Count(ansi.Strip(e.retrato(1)), "▀")
-	medio := strings.Count(ansi.Strip(e.retrato(0.5)), "▀")
-	if !(medio > 0 && medio < lleno) {
-		t.Errorf("a mitad de transición debería verse parte del retrato (%d de %d)", medio, lleno)
-	}
-}
-
 // ---------- modelo ----------
 
 func TestIntroYEntrada(t *testing.T) {

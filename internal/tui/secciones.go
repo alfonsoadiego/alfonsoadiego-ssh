@@ -31,7 +31,7 @@ func prefijar(bloque, pre string) string {
 func renderSeccion(i int, c *cv.CV, e estilos, ancho int) string {
 	switch i {
 	case 0:
-		return sobreMi(c, e, ancho, 1)
+		return sobreMi(c, e, ancho)
 	case 1:
 		return experiencia(c, e, ancho)
 	case 2:
@@ -41,43 +41,16 @@ func renderSeccion(i int, c *cv.CV, e estilos, ancho int) string {
 	}
 }
 
-// sobreMi pone el retrato pixelado a la izquierda del texto si cabe, o
-// encima si la terminal es estrecha. revelado (0..1) es la fracción de
-// píxeles del retrato ya visibles (para la transición de entrada).
-func sobreMi(c *cv.CV, e estilos, ancho int, revelado float64) string {
-	const hueco = 3
-	conRetrato := AnchoRetrato() > 0 && ancho >= 30
-	alLado := conRetrato && ancho-AnchoRetrato()-hueco >= 40
-
-	anchoTexto := ancho
-	if alLado {
-		anchoTexto = ancho - AnchoRetrato() - hueco
-	}
-	var texto []string
+func sobreMi(c *cv.CV, e estilos, ancho int) string {
+	var b []string
 	if c.Lema != "" {
-		texto = append(texto, e.lema.Width(anchoTexto).Render("❝ "+c.Lema+" ❞"), "")
+		b = append(b, e.lema.Width(ancho).Render("❝ "+c.Lema+" ❞"), "")
 	}
-	for i, p := range c.SobreMi.Parrafos {
-		if i > 0 {
-			texto = append(texto, "")
-		}
-		texto = append(texto, e.parrafo(p, anchoTexto))
+	for _, p := range c.SobreMi.Parrafos {
+		b = append(b, e.parrafo(p, ancho), "")
 	}
-	cuerpo := strings.Join(texto, "\n")
-
-	if conRetrato {
-		pie := e.tenue.Width(AnchoRetrato()).Align(lipgloss.Center).Render("26×30 px de mí")
-		foto := e.retrato(revelado) + "\n" + pie
-		if alLado {
-			cuerpo = lipgloss.JoinHorizontal(lipgloss.Top, foto, strings.Repeat(" ", hueco), cuerpo)
-		} else {
-			cuerpo = lipgloss.PlaceHorizontal(ancho, lipgloss.Center, foto) + "\n\n" + cuerpo
-		}
-	}
-
-	b := []string{cuerpo}
 	if len(c.SobreMi.Habilidades) > 0 {
-		b = append(b, "", e.titulo("Habilidades"), "", e.pastillas(c.SobreMi.Habilidades, ancho))
+		b = append(b, e.titulo("Habilidades"), "", e.pastillas(c.SobreMi.Habilidades, ancho))
 	}
 	return strings.Join(b, "\n")
 }

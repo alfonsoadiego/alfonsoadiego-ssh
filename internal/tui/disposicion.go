@@ -48,7 +48,6 @@ func (m *Modelo) redimensionar(ancho, alto int) {
 	if interior >= anchoMinDesliz {
 		interior -= int(2 * desplaz)
 	}
-	m.anchoInterior = interior
 	m.contenido = make([]string, len(nombresSecciones))
 	for i := range nombresSecciones {
 		m.contenido[i] = renderSeccion(i, m.cv, m.e, interior)

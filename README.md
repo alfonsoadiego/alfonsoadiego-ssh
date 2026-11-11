@@ -19,7 +19,7 @@ ni usuarios de sistema detrás), hecha en Go con
 - Se adapta al tamaño de la terminal: rótulo grande, nombre compacto o
   pestañas cortas según el espacio.
 - Siete temas de color inspirados en Omarchy (Catppuccin por defecto); se
-  rotan con `r`. Retrato pixelado (26×30) teñido con el tema.
+  rotan con `r`.
 - Enlaces de contacto clicables (OSC 8) en las terminales que lo soportan.
 - Sin PTY (`ssh -T`, o con un comando) devuelve el CV en texto plano.
 

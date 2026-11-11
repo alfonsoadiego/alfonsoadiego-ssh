@@ -69,13 +69,12 @@ type Modelo struct {
 	avisoHasta time.Time
 
 	// Terminal y disposición (ver disposicion.go).
-	ancho, alto   int
-	anchoCont     int      // ancho de la columna de contenido
-	anchoInterior int      // ancho real del texto (sin el margen del deslizado)
-	margen        int      // margen izquierdo de esa columna
-	altCab        int      // líneas que ocupa la cabecera
-	contenido     []string // cada sección ya pintada y ajustada al ancho
-	vp            viewport.Model
+	ancho, alto int
+	anchoCont   int      // ancho de la columna de contenido
+	margen      int      // margen izquierdo de esa columna
+	altCab      int      // líneas que ocupa la cabecera
+	contenido   []string // cada sección ya pintada y ajustada al ancho
+	vp          viewport.Model
 
 	// Intro: el rótulo se revela mientras introProg va de 0 a 1.
 	enIntro    bool
@@ -194,12 +193,7 @@ func (m *Modelo) volcarContenido() {
 	}
 	pre := strings.Repeat(" ", max(m.margen+extra+off, 0))
 	p := m.progreso()
-	contenido := m.contenido[m.sec]
-	if m.sec == 0 && p < 1 {
-		// Durante la transición, el retrato se va disolviendo hacia visible.
-		contenido = sobreMi(m.cv, m.e, m.anchoInterior, p)
-	}
-	lineas := strings.Split(contenido, "\n")
+	lineas := strings.Split(m.contenido[m.sec], "\n")
 	visibles := len(lineas)
 	if p < 1 {
 		visibles = int(math.Ceil(p*float64(m.vp.Height+4))) + 1
