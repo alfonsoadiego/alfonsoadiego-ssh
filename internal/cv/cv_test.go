@@ -6,6 +6,8 @@ import (
 	"strings"
 	"testing"
 	"unicode/utf8"
+
+	"github.com/alfonsoadiego/alfonsoadiego-ssh/internal/textos"
 )
 
 const yamlMinimo = `
@@ -82,7 +84,7 @@ func TestCargarErrores(t *testing.T) {
 func TestTextoPlano(t *testing.T) {
 	c, _ := Cargar("", []byte(yamlMinimo))
 	const ancho = 40
-	txt := c.TextoPlano(ancho)
+	txt := c.TextoPlano(ancho, textos.De("es"))
 
 	for _, debe := range []string{"Ana Prueba", "SOBRE MÍ", "EXPERIENCIA", "Arquitecta — ACME (2020 – hoy)",
 		"PROYECTOS", "→ https://ejemplo.es", "CONTACTO", "ana@ejemplo.es", "Habilidades: Go, Java", "FORMACIÓN", "Ingeniería — Universidad (2005 – 2010)"} {
@@ -95,11 +97,47 @@ func TestTextoPlano(t *testing.T) {
 	}
 	for _, l := range strings.Split(txt, "\n") {
 		// La última línea de aviso es fija; el resto respeta el ancho.
-		if strings.HasPrefix(l, "Conéctate") {
+		if l == textos.De("es").PlanoAviso {
 			continue
 		}
 		if n := utf8.RuneCountInString(l); n > ancho {
 			t.Errorf("línea de %d > %d: %q", n, ancho, l)
 		}
+	}
+}
+
+func TestTextoPlanoEnIngles(t *testing.T) {
+	c, _ := Cargar("", []byte(yamlMinimo))
+	txt := c.TextoPlano(78, textos.De("en"))
+	for _, debe := range []string{"ABOUT", "EXPERIENCE", "EDUCATION", "PROJECTS", "CONTACT", "Skills: Go, Java"} {
+		if !strings.Contains(txt, debe) {
+			t.Errorf("falta %q en el texto plano en inglés", debe)
+		}
+	}
+}
+
+func TestCargarIdiomas(t *testing.T) {
+	embebidos := map[string][]byte{"en": []byte("nombre: In English\n"), "es": []byte("nombre: En español\n")}
+	cvs, err := CargarIdiomas("", embebidos)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cvs["en"].Nombre != "In English" || cvs["es"].Nombre != "En español" {
+		t.Errorf("CV por idioma mal cargados: %q / %q", cvs["en"].Nombre, cvs["es"].Nombre)
+	}
+
+	dir := t.TempDir()
+	for l, n := range map[string]string{"en": "From dir", "es": "Desde dir"} {
+		if err := os.WriteFile(filepath.Join(dir, "cv."+l+".yaml"), []byte("nombre: "+n+"\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cvs, err = CargarIdiomas(dir, embebidos)
+	if err != nil || cvs["es"].Nombre != "Desde dir" {
+		t.Errorf("con directorio debería leer de ahí: %v %+v", err, cvs)
+	}
+
+	if _, err := CargarIdiomas(t.TempDir(), embebidos); err == nil {
+		t.Error("un directorio sin los ficheros debería dar error")
 	}
 }

@@ -9,6 +9,10 @@ import (
 	"github.com/charmbracelet/wish"
 )
 
+// MsgLimite va en los dos idiomas: se rechaza antes de saber el del cliente.
+const MsgLimite = "Too many sessions from your address; close one or come back later. / " +
+	"Demasiadas sesiones desde tu dirección; cierra alguna o vuelve en un rato."
+
 type Limitador struct {
 	mu       sync.Mutex
 	porIP    map[string]int
@@ -56,7 +60,7 @@ func (l *Limitador) Middleware() wish.Middleware {
 		return func(s ssh.Session) {
 			ip := IP(s)
 			if !l.entrar(ip) {
-				wish.Fatalln(s, "Demasiadas sesiones abiertas desde tu dirección. Cierra alguna o vuelve en un rato.")
+				wish.Fatalln(s, MsgLimite)
 				return
 			}
 			defer l.salir(ip)

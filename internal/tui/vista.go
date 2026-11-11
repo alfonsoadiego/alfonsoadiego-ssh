@@ -73,7 +73,7 @@ func (m Modelo) vistaIntro() string {
 	}
 	bloque = append(bloque, "", m.e.texto.Render(string(tit[:n]))+cursor, "", "")
 	if m.introProg > 0.9 {
-		bloque = append(bloque, m.e.tenue.Render("pulsa cualquier tecla"))
+		bloque = append(bloque, m.e.tenue.Render(m.tx.Pulsa))
 	} else {
 		bloque = append(bloque, "")
 	}
@@ -136,9 +136,11 @@ func (m Modelo) cabecera() string {
 
 func (m Modelo) pie() string {
 	k, d := m.e.tecla.Render, m.e.tenue.Render
-	ayuda := k("←→") + d(" sección  ") + k("↑↓") + d(" desplazar  ") + k("1-4") + d(" ir  ") + k("r") + d(" tema  ") + k("q") + d(" salir")
-	if m.anchoCont < 56 {
-		ayuda = k("←→") + d(" ") + k("↑↓") + d(" ") + k("r") + d(" tema ") + k("q") + d(" salir")
+	tx := m.tx
+	ayuda := k("←→") + d(" "+tx.Seccion+"  ") + k("↑↓") + d(" "+tx.Desplazar+"  ") + k("1-4") + d(" "+tx.Ir+"  ") +
+		k("r") + d(" "+tx.Tema+"  ") + k("i") + d(" "+tx.Idioma+"  ") + k("q") + d(" "+tx.Salir)
+	if m.anchoCont < 70 {
+		ayuda = k("←→") + d(" ") + k("↑↓") + d(" ") + k("r") + d(" "+tx.Tema+" ") + k("i") + d(" "+tx.Idioma+" ") + k("q") + d(" "+tx.Salir)
 	}
 	queda := time.Until(m.fin).Round(time.Second)
 	if queda < 0 {

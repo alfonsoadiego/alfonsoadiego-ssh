@@ -24,6 +24,7 @@ import (
 	"github.com/charmbracelet/lipgloss"
 
 	"github.com/alfonsoadiego/alfonsoadiego-ssh/internal/cv"
+	"github.com/alfonsoadiego/alfonsoadiego-ssh/internal/textos"
 )
 
 const (
@@ -36,8 +37,9 @@ const (
 
 // Estado lo comparte el modelo con el servidor para saber cómo acabó la sesión.
 type Estado struct {
-	PorTiempo bool // la sesión terminó por duración máxima o inactividad
-	Tema      Tema // tema activo al salir, para despedirse con sus colores
+	PorTiempo bool   // la sesión terminó por duración máxima o inactividad
+	Tema      Tema   // tema activo al salir, para despedirse con sus colores
+	Idioma    string // idioma activo al salir, para despedirse en él
 	// R es el renderer de la sesión, para reutilizarlo al despedirse sin
 	// volver a consultar a la terminal.
 	R *lipgloss.Renderer
@@ -59,9 +61,12 @@ type estrella struct {
 
 // Modelo es el estado completo de una sesión.
 type Modelo struct {
-	cv  *cv.CV
-	e   estilos // colores del tema activo
-	est *Estado
+	cvs    map[string]*cv.CV // el CV en cada idioma
+	idioma string            // idioma activo («en», «es»)
+	cv     *cv.CV            // = cvs[idioma]
+	tx     textos.Textos     // frases de la interfaz en el idioma activo
+	e      estilos           // colores del tema activo
+	est    *Estado
 
 	// Tema activo (índice en Temas) y aviso temporal al cambiarlo.
 	tema       int
@@ -101,11 +106,12 @@ type Modelo struct {
 	inactividad time.Duration
 }
 
-// Nuevo crea el modelo para una terminal de ancho×alto.
-func Nuevo(c *cv.CV, r *lipgloss.Renderer, ancho, alto int, duracion, inactividad time.Duration, est *Estado) Modelo {
+// Nuevo crea el modelo para una terminal de ancho×alto. cvs tiene el CV en
+// cada idioma e idioma es el inicial.
+func Nuevo(cvs map[string]*cv.CV, idioma string, r *lipgloss.Renderer, ancho, alto int, duracion, inactividad time.Duration, est *Estado) Modelo {
 	ahora := time.Now()
 	m := Modelo{
-		cv:          c,
+		cvs:         cvs,
 		e:           nuevosEstilos(r, Temas[0]),
 		est:         est,
 		enIntro:     true,
@@ -118,6 +124,7 @@ func Nuevo(c *cv.CV, r *lipgloss.Renderer, ancho, alto int, duracion, inactivida
 		vp:          viewport.New(0, 0),
 	}
 	m.est.Tema = Temas[0]
+	m.ponerIdioma(idioma)
 	m.redimensionar(ancho, alto)
 	return m
 }
@@ -130,12 +137,34 @@ func (m *Modelo) rotarTema() {
 	t := Temas[m.tema]
 	m.e = nuevosEstilos(m.e.r, t)
 	m.est.Tema = t
-	m.aviso = "tema " + t.Nombre
+	m.aviso = m.tx.AvisoTema + " " + t.Nombre
 	m.avisoHasta = time.Now().Add(2500 * time.Millisecond)
 	y := m.vp.YOffset
 	m.redimensionar(m.ancho, m.alto)
 	m.vp.SetYOffset(y)
 }
+
+// ponerIdioma cambia el idioma del contenido y de la interfaz (no repinta).
+func (m *Modelo) ponerIdioma(idioma string) {
+	if _, ok := m.cvs[idioma]; !ok {
+		idioma = textos.Idiomas[0]
+	}
+	m.idioma = idioma
+	m.cv = m.cvs[idioma]
+	m.tx = textos.De(idioma)
+	m.est.Idioma = idioma
+}
+
+// rotarIdioma pasa al siguiente idioma y vuelve a pintar el contenido.
+func (m *Modelo) rotarIdioma() {
+	m.ponerIdioma(textos.Siguiente(m.idioma))
+	m.aviso = m.tx.Nombre
+	m.avisoHasta = time.Now().Add(2500 * time.Millisecond)
+	m.redimensionar(m.ancho, m.alto)
+}
+
+// Idioma devuelve el idioma activo.
+func (m Modelo) Idioma() string { return m.idioma }
 
 // Tema devuelve el tema activo.
 func (m Modelo) Tema() Tema { return Temas[m.tema] }
@@ -150,7 +179,7 @@ func (m Modelo) EnIntro() bool { return m.enIntro }
 // desplazado (a la derecha si avanzas, a la izquierda si retrocedes) y el
 // muelle lo devuelve a 0.
 func (m *Modelo) irA(i int) {
-	if i < 0 || i >= len(nombresSecciones) || i == m.sec {
+	if i < 0 || i >= numSecciones || i == m.sec {
 		return
 	}
 	if m.anchoCont >= anchoMinDesliz {
@@ -258,13 +287,15 @@ func (m Modelo) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		switch k {
 		case "right", "l", "tab":
-			m.irA((m.sec + 1) % len(nombresSecciones))
+			m.irA((m.sec + 1) % numSecciones)
 		case "left", "h", "shift+tab":
-			m.irA((m.sec + len(nombresSecciones) - 1) % len(nombresSecciones))
+			m.irA((m.sec + numSecciones - 1) % numSecciones)
 		case "1", "2", "3", "4":
 			m.irA(int(k[0] - '1'))
 		case "r", "R":
 			m.rotarTema()
+		case "i", "I":
+			m.rotarIdioma()
 		case "home", "g":
 			m.vp.GotoTop()
 		case "end", "G":

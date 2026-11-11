@@ -18,16 +18,25 @@ ni usuarios de sistema detrás), hecha en Go con
   desliza con muelle y contenido que entra en cascada.
 - Se adapta al tamaño de la terminal: rótulo grande, nombre compacto o
   pestañas cortas según el espacio.
+- En inglés y en español (`i` para cambiar).
 - Siete temas de color inspirados en Omarchy (Catppuccin por defecto); se
   rotan con `r`.
 - Enlaces de contacto clicables (OSC 8) en las terminales que lo soportan.
 - Sin PTY (`ssh -T`, o con un comando) devuelve el CV en texto plano.
 
-## Contenido
+## Contenido e idiomas
 
-Todo el texto está en [`cv.yaml`](cv.yaml). El binario lleva una copia
-embebida; para cambiar el contenido sin recompilar, arranca con
-`-cv /ruta/cv.yaml`.
+El CV está en dos ficheros: [`cv.en.yaml`](cv.en.yaml) (inglés, el de por
+defecto) y [`cv.es.yaml`](cv.es.yaml) (español). Hay que mantener los dos con
+las mismas entradas; un test lo comprueba. Las frases de la propia interfaz
+están en `internal/textos`.
+
+La app arranca en español si el cliente manda `LANG=es_…` (muchos clientes
+SSH lo envían por defecto) y en inglés en cualquier otro caso. Con `i` se
+cambia de idioma en cualquier momento.
+
+El binario lleva copias embebidas; para cambiar el contenido sin
+recompilar, arranca con `-cv-dir /ruta` (un directorio con los dos ficheros).
 
 ## Probar en local
 
@@ -58,7 +67,7 @@ Cada opción admite también variable de entorno.
 |---|---|---|---|
 | `-host` | `CVSSH_HOST` | `127.0.0.1` | Dirección de escucha (`0.0.0.0` en producción) |
 | `-puerto` | `CVSSH_PUERTO` | `23234` | Puerto SSH (`22` en producción) |
-| `-cv` | `CVSSH_CV` | (embebido) | YAML del CV |
+| `-cv-dir` | `CVSSH_CV_DIR` | (embebidos) | Directorio con `cv.en.yaml` y `cv.es.yaml` |
 | `-clave` | `CVSSH_CLAVE` | `.ssh/cvssh_ed25519` | Clave de host; se crea si no existe |
 | `-max-por-ip` | `CVSSH_MAX_POR_IP` | `3` | Sesiones simultáneas por IP |
 | `-max-total` | `CVSSH_MAX_TOTAL` | `100` | Sesiones simultáneas en total |

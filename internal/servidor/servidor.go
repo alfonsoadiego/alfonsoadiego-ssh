@@ -22,6 +22,7 @@ import (
 
 	"github.com/alfonsoadiego/alfonsoadiego-ssh/internal/cv"
 	"github.com/alfonsoadiego/alfonsoadiego-ssh/internal/limite"
+	"github.com/alfonsoadiego/alfonsoadiego-ssh/internal/textos"
 	"github.com/alfonsoadiego/alfonsoadiego-ssh/internal/tui"
 )
 
@@ -41,9 +42,6 @@ type Config struct {
 const (
 	// AnchoTextoPlano es el ancho del CV cuando el cliente no pide terminal.
 	AnchoTextoPlano = 78
-
-	MsgDespedida = "✦ Gracias por pasarte. ¡Hasta pronto!"
-	MsgTiempo    = "⏱ Se ha acabado el tiempo de la sesión. Vuelve cuando quieras."
 )
 
 // claveEstado es la clave con la que se guarda el *tui.Estado en el
@@ -51,7 +49,7 @@ const (
 type claveEstado struct{}
 
 // Nuevo crea el servidor; falta llamar a ListenAndServe.
-func Nuevo(cfg Config, c *cv.CV) (*ssh.Server, error) {
+func Nuevo(cfg Config, cvs map[string]*cv.CV) (*ssh.Server, error) {
 	limitador := limite.Nuevo(cfg.MaxPorIP, cfg.MaxTotal)
 	frecuencia := ratelimiter.NewRateLimiter(rate.Every(cfg.Intervalo), cfg.Rafaga, 10_000)
 
@@ -65,8 +63,8 @@ func Nuevo(cfg Config, c *cv.CV) (*ssh.Server, error) {
 		// Orden real: frecuencia → límite de sesiones → log → texto plano /
 		// despedida → app.
 		wish.WithMiddleware(
-			bm.MiddlewareWithColorProfile(manejadorApp(c, cfg), termenv.ANSI256),
-			textoPlanoYDespedida(c),
+			bm.MiddlewareWithColorProfile(manejadorApp(cvs, cfg), termenv.ANSI256),
+			textoPlanoYDespedida(cvs),
 			logging.Middleware(),
 			limitador.Middleware(),
 			ratelimiter.Middleware(frecuencia),
@@ -75,8 +73,8 @@ func Nuevo(cfg Config, c *cv.CV) (*ssh.Server, error) {
 }
 
 // manejadorApp crea una app de Bubble Tea por sesión, con los colores
-// adaptados a la terminal del cliente.
-func manejadorApp(c *cv.CV, cfg Config) bm.Handler {
+// adaptados a la terminal del cliente y en su idioma (según su LANG).
+func manejadorApp(cvs map[string]*cv.CV, cfg Config) bm.Handler {
 	return func(s ssh.Session) (tea.Model, []tea.ProgramOption) {
 		pty, _, _ := s.Pty()
 		est, _ := s.Context().Value(claveEstado{}).(*tui.Estado)
@@ -84,7 +82,7 @@ func manejadorApp(c *cv.CV, cfg Config) bm.Handler {
 			est = &tui.Estado{}
 		}
 		est.R = rendererSesion(s)
-		m := tui.Nuevo(c, est.R, pty.Window.Width, pty.Window.Height, cfg.Duracion, cfg.Inactividad, est)
+		m := tui.Nuevo(cvs, textos.Detectar(s.Environ()), est.R, pty.Window.Width, pty.Window.Height, cfg.Duracion, cfg.Inactividad, est)
 		return m, []tea.ProgramOption{tea.WithAltScreen()}
 	}
 }
@@ -122,11 +120,12 @@ func (e entornoSSH) Getenv(k string) string {
 // textoPlanoYDespedida: sin PTY (ssh -T, o con un comando) escribe el CV en
 // texto plano y cierra. Con PTY deja pasar a la app y, cuando esta termina,
 // se despide.
-func textoPlanoYDespedida(c *cv.CV) wish.Middleware {
+func textoPlanoYDespedida(cvs map[string]*cv.CV) wish.Middleware {
 	return func(next ssh.Handler) ssh.Handler {
 		return func(s ssh.Session) {
 			if _, _, ok := s.Pty(); !ok {
-				wish.Print(s, c.TextoPlano(AnchoTextoPlano))
+				idioma := textos.Detectar(s.Environ())
+				wish.Print(s, cvs[idioma].TextoPlano(AnchoTextoPlano, textos.De(idioma)))
 				return
 			}
 			est := &tui.Estado{}
@@ -135,9 +134,10 @@ func textoPlanoYDespedida(c *cv.CV) wish.Middleware {
 			if est.R == nil {
 				return
 			}
-			msg := MsgDespedida
+			tx := textos.De(est.Idioma)
+			msg := tx.Despedida
 			if est.PorTiempo {
-				msg = MsgTiempo
+				msg = tx.FinTiempo
 			}
 			// Se reutiliza el renderer de la app: crear otro volvería a
 			// preguntar a la terminal por su fondo y se quedaría esperando.

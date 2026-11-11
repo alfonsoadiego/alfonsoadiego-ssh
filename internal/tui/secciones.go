@@ -6,10 +6,12 @@ import (
 	"github.com/charmbracelet/lipgloss"
 
 	"github.com/alfonsoadiego/alfonsoadiego-ssh/internal/cv"
+	"github.com/alfonsoadiego/alfonsoadiego-ssh/internal/textos"
 )
 
-var nombresSecciones = []string{"Sobre mí", "Experiencia", "Proyectos", "Contacto"}
-var nombresCortos = []string{"Yo", "Exp.", "Proy.", "Contacto"}
+// numSecciones: Sobre mí, Experiencia, Proyectos y Contacto (los nombres
+// en cada idioma están en el paquete textos).
+const numSecciones = 4
 
 func (e estilos) titulo(s string) string {
 	return e.acento.Render("◆ ") + e.grad(strings.ToUpper(s), 0.1, 0.035, true)
@@ -28,20 +30,20 @@ func prefijar(bloque, pre string) string {
 	return strings.Join(ls, "\n")
 }
 
-func renderSeccion(i int, c *cv.CV, e estilos, ancho int) string {
+func renderSeccion(i int, c *cv.CV, tx textos.Textos, e estilos, ancho int) string {
 	switch i {
 	case 0:
-		return sobreMi(c, e, ancho)
+		return sobreMi(c, tx, e, ancho)
 	case 1:
-		return experiencia(c, e, ancho)
+		return experiencia(c, tx, e, ancho)
 	case 2:
 		return proyectos(c, e, ancho)
 	default:
-		return contacto(c, e, ancho)
+		return contacto(c, tx, e, ancho)
 	}
 }
 
-func sobreMi(c *cv.CV, e estilos, ancho int) string {
+func sobreMi(c *cv.CV, tx textos.Textos, e estilos, ancho int) string {
 	var b []string
 	if c.Lema != "" {
 		b = append(b, e.lema.Width(ancho).Render("❝ "+c.Lema+" ❞"), "")
@@ -50,12 +52,12 @@ func sobreMi(c *cv.CV, e estilos, ancho int) string {
 		b = append(b, e.parrafo(p, ancho), "")
 	}
 	if len(c.SobreMi.Habilidades) > 0 {
-		b = append(b, e.titulo("Habilidades"), "", e.pastillas(c.SobreMi.Habilidades, ancho))
+		b = append(b, e.titulo(tx.Habilidades), "", e.pastillas(c.SobreMi.Habilidades, ancho))
 	}
 	return strings.Join(b, "\n")
 }
 
-func experiencia(c *cv.CV, e estilos, ancho int) string {
+func experiencia(c *cv.CV, tx textos.Textos, e estilos, ancho int) string {
 	barra := e.tenue.Render("│ ")
 	var b []string
 	for i, p := range c.Experiencia {
@@ -78,7 +80,7 @@ func experiencia(c *cv.CV, e estilos, ancho int) string {
 		}
 	}
 	if len(c.Formacion) > 0 {
-		b = append(b, "", "", e.titulo("Formación"), "")
+		b = append(b, "", "", e.titulo(tx.Formacion), "")
 		for _, f := range c.Formacion {
 			linea := e.terciario.Render("◇ ") + e.negrita.Render(f.Titulo)
 			detalle := e.secundario.Render(f.Centro) + e.tenue.Render("  ·  "+f.Periodo)
@@ -139,10 +141,10 @@ func proyectos(c *cv.CV, e estilos, ancho int) string {
 }
 
 var iconos = map[string]string{
-	"correo": "✉", "linkedin": "◆", "github": "◈", "twitter": "✦", "x": "✦", "web": "⌂",
+	"correo": "✉", "email": "✉", "linkedin": "◆", "github": "◈", "twitter": "✦", "x": "✦", "web": "⌂",
 }
 
-func contacto(c *cv.CV, e estilos, ancho int) string {
+func contacto(c *cv.CV, tx textos.Textos, e estilos, ancho int) string {
 	var b []string
 	if c.Contacto.Intro != "" {
 		b = append(b, e.parrafo(c.Contacto.Intro, ancho), "")
@@ -162,7 +164,7 @@ func contacto(c *cv.CV, e estilos, ancho int) string {
 	}
 	despedida := e.r.NewStyle().Border(lipgloss.DoubleBorder()).
 		BorderForeground(lipgloss.Color(e.degradado(0.5).Hex())).Padding(0, 2).
-		Render(e.grad("Gracias por pasarte por aquí", 0.0, 0.03, true) + "  " + e.secundario.Render("✦"))
+		Render(e.grad(tx.Gracias, 0.0, 0.03, true) + "  " + e.secundario.Render("✦"))
 	b = append(b, "", "", lipgloss.PlaceHorizontal(ancho, lipgloss.Center, despedida))
 	return strings.Join(b, "\n")
 }

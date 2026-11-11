@@ -41,7 +41,7 @@ test:
     - test -z "$(gofmt -l . | grep -v '^.go/')" || { gofmt -l . ; echo "Código sin formatear"; exit 1; }
     - go vet ./...
     # -json para Sonar; la salida legible va al log con el resumen de cobertura.
-    - go test -race -count=1 -coverpkg=./... -coverprofile=coverage.out -json ./... > test-report.json || { grep -h '"Action":"fail"' test-report.json | head -20; exit 1; }
+    - go test -race -count=1 -coverprofile=coverage.out -json ./... > test-report.json || { grep -h '"Action":"fail"' test-report.json | head -20; exit 1; }
     - go tool cover -func=coverage.out | tail -1
   coverage: '/total:\s+\(statements\)\s+(\d+(?:\.\d+)?)%/'
   artifacts:

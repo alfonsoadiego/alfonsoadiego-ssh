@@ -5,10 +5,13 @@ package cv
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/charmbracelet/lipgloss"
 	"gopkg.in/yaml.v3"
+
+	"github.com/alfonsoadiego/alfonsoadiego-ssh/internal/textos"
 )
 
 type CV struct {
@@ -81,8 +84,27 @@ func Cargar(ruta string, embebido []byte) (*CV, error) {
 	return &c, nil
 }
 
-// TextoPlano devuelve el CV como texto sin colores, ajustado a ancho columnas.
-func (c *CV) TextoPlano(ancho int) string {
+// CargarIdiomas carga un CV por idioma (cv.<idioma>.yaml). Si dir no está
+// vacío los lee de ese directorio; si no, usa las copias embebidas.
+func CargarIdiomas(dir string, embebidos map[string][]byte) (map[string]*CV, error) {
+	cvs := map[string]*CV{}
+	for _, l := range textos.Idiomas {
+		ruta := ""
+		if dir != "" {
+			ruta = filepath.Join(dir, "cv."+l+".yaml")
+		}
+		c, err := Cargar(ruta, embebidos[l])
+		if err != nil {
+			return nil, fmt.Errorf("CV en %s: %w", l, err)
+		}
+		cvs[l] = c
+	}
+	return cvs, nil
+}
+
+// TextoPlano devuelve el CV como texto sin colores, ajustado a ancho columnas,
+// con los títulos en el idioma de tx.
+func (c *CV) TextoPlano(ancho int, tx textos.Textos) string {
 	envolver := func(s string, sangria int) string {
 		cuerpo := lipgloss.NewStyle().Width(ancho - sangria).Render(strings.TrimSpace(s))
 		pre := strings.Repeat(" ", sangria)
@@ -103,15 +125,15 @@ func (c *CV) TextoPlano(ancho int) string {
 		b.WriteString("\n" + envolver(c.Lema, 0) + "\n")
 	}
 
-	b.WriteString(titulo("Sobre mí"))
+	b.WriteString(titulo(tx.Secciones[0]))
 	for _, p := range c.SobreMi.Parrafos {
 		b.WriteString(envolver(p, 0) + "\n\n")
 	}
 	if len(c.SobreMi.Habilidades) > 0 {
-		b.WriteString(envolver("Habilidades: "+strings.Join(c.SobreMi.Habilidades, ", "), 0) + "\n")
+		b.WriteString(envolver(tx.PlanoHabilidades+": "+strings.Join(c.SobreMi.Habilidades, ", "), 0) + "\n")
 	}
 
-	b.WriteString(titulo("Experiencia"))
+	b.WriteString(titulo(tx.Secciones[1]))
 	for _, p := range c.Experiencia {
 		b.WriteString(fmt.Sprintf("* %s — %s (%s)\n", p.Puesto, p.Empresa, p.Periodo))
 		if p.Descripcion != "" {
@@ -127,13 +149,13 @@ func (c *CV) TextoPlano(ancho int) string {
 	}
 
 	if len(c.Formacion) > 0 {
-		b.WriteString(titulo("Formación"))
+		b.WriteString(titulo(tx.Formacion))
 		for _, f := range c.Formacion {
 			b.WriteString(envolver(fmt.Sprintf("* %s — %s (%s)", f.Titulo, f.Centro, f.Periodo), 0) + "\n")
 		}
 	}
 
-	b.WriteString(titulo("Proyectos"))
+	b.WriteString(titulo(tx.Secciones[2]))
 	for _, p := range c.Proyectos {
 		b.WriteString("* " + p.Nombre + "\n")
 		b.WriteString(envolver(p.Descripcion, 2) + "\n")
@@ -143,13 +165,13 @@ func (c *CV) TextoPlano(ancho int) string {
 		b.WriteString("\n")
 	}
 
-	b.WriteString(titulo("Contacto"))
+	b.WriteString(titulo(tx.Secciones[3]))
 	if c.Contacto.Intro != "" {
 		b.WriteString(envolver(c.Contacto.Intro, 0) + "\n\n")
 	}
 	for _, e := range c.Contacto.Enlaces {
 		b.WriteString(fmt.Sprintf("  %-10s %s\n", e.Etiqueta, e.Valor))
 	}
-	b.WriteString("\nConéctate con una terminal interactiva (ssh sin -T) para ver la versión con colores.\n")
+	b.WriteString("\n" + tx.PlanoAviso + "\n")
 	return b.String()
 }

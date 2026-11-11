@@ -7,7 +7,8 @@
 // Mapa del código:
 //
 //	main.go                  opciones y arranque
-//	cv.yaml                  el contenido del CV (embebido en el binario)
+//	cv.en.yaml, cv.es.yaml   el contenido del CV en inglés y en español
+//	internal/textos          frases de la interfaz en cada idioma
 //	internal/cv              carga del YAML y versión en texto plano
 //	internal/servidor        servidor SSH y cadena de middlewares
 //	internal/limite          sesiones simultáneas por IP y en total
@@ -34,11 +35,19 @@ import (
 
 	"github.com/alfonsoadiego/alfonsoadiego-ssh/internal/cv"
 	"github.com/alfonsoadiego/alfonsoadiego-ssh/internal/servidor"
+	"github.com/alfonsoadiego/alfonsoadiego-ssh/internal/textos"
 	"github.com/alfonsoadiego/alfonsoadiego-ssh/internal/tui"
 )
 
-//go:embed cv.yaml
-var cvEmbebido []byte
+// Copias embebidas del CV en cada idioma.
+var (
+	//go:embed cv.en.yaml
+	cvEn []byte
+	//go:embed cv.es.yaml
+	cvEs []byte
+
+	cvEmbebidos = map[string][]byte{"en": cvEn, "es": cvEs}
+)
 
 func main() {
 	var cfg servidor.Config
@@ -49,28 +58,29 @@ func main() {
 	flag.IntVar(&cfg.MaxTotal, "max-total", entornoInt("CVSSH_MAX_TOTAL", 100), "sesiones simultáneas en total")
 	flag.DurationVar(&cfg.Duracion, "duracion", entornoDur("CVSSH_DURACION", 15*time.Minute), "duración máxima de una sesión")
 	flag.DurationVar(&cfg.Inactividad, "inactividad", entornoDur("CVSSH_INACTIVIDAD", 5*time.Minute), "cierre por inactividad")
-	rutaCV := flag.String("cv", entorno("CVSSH_CV", ""), "fichero YAML del CV (vacío: copia embebida)")
+	dirCV := flag.String("cv-dir", entorno("CVSSH_CV_DIR", ""), "directorio con cv.en.yaml y cv.es.yaml (vacío: copias embebidas)")
 	local := flag.Bool("local", false, "ejecutar la app en esta terminal, sin servidor SSH")
 	flag.Parse()
 	cfg.Rafaga, cfg.Intervalo = 6, 2*time.Second
 
-	curriculum, err := cv.Cargar(*rutaCV, cvEmbebido)
+	cvs, err := cv.CargarIdiomas(*dirCV, cvEmbebidos)
 	if err != nil {
 		log.Fatal("No se pudo cargar el CV", "error", err)
 	}
 
 	if *local {
-		ejecutarLocal(curriculum, cfg)
+		ejecutarLocal(cvs, cfg)
 		return
 	}
-	servir(curriculum, cfg)
+	servir(cvs, cfg)
 }
 
 // ejecutarLocal lanza la app sobre la terminal propia en vez de un canal SSH.
 // El tamaño real de la ventana llega enseguida en un WindowSizeMsg.
-func ejecutarLocal(c *cv.CV, cfg servidor.Config) {
+// El idioma inicial sale de LANG, como haría un cliente SSH.
+func ejecutarLocal(cvs map[string]*cv.CV, cfg servidor.Config) {
 	r := lipgloss.DefaultRenderer()
-	m := tui.Nuevo(c, r, 80, 24, cfg.Duracion, cfg.Inactividad, &tui.Estado{R: r})
+	m := tui.Nuevo(cvs, textos.Detectar(os.Environ()), r, 80, 24, cfg.Duracion, cfg.Inactividad, &tui.Estado{R: r})
 	_, err := tea.NewProgram(m, tea.WithAltScreen()).Run()
 	fmt.Print(tui.RestaurarFondo)
 	if err != nil {
@@ -79,8 +89,8 @@ func ejecutarLocal(c *cv.CV, cfg servidor.Config) {
 }
 
 // servir arranca el servidor SSH y lo para limpiamente con Ctrl+C o SIGTERM.
-func servir(c *cv.CV, cfg servidor.Config) {
-	srv, err := servidor.Nuevo(cfg, c)
+func servir(cvs map[string]*cv.CV, cfg servidor.Config) {
+	srv, err := servidor.Nuevo(cfg, cvs)
 	if err != nil {
 		log.Fatal("No se pudo crear el servidor", "error", err)
 	}

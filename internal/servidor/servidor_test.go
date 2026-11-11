@@ -18,11 +18,17 @@ import (
 	gossh "golang.org/x/crypto/ssh"
 
 	"github.com/alfonsoadiego/alfonsoadiego-ssh/internal/cv"
+	"github.com/alfonsoadiego/alfonsoadiego-ssh/internal/limite"
+	"github.com/alfonsoadiego/alfonsoadiego-ssh/internal/textos"
 )
 
-func cvPrueba() *cv.CV {
-	return &cv.CV{Nombre: "Alfonso Adiego", Titular: "Arquitecto de software",
-		SobreMi: cv.SobreMi{Parrafos: []string{"Hola desde las pruebas."}}}
+func cvsPrueba() map[string]*cv.CV {
+	return map[string]*cv.CV{
+		"en": {Nombre: "Alfonso Adiego", Titular: "Software Architect",
+			SobreMi: cv.SobreMi{Parrafos: []string{"Hello from the tests."}}},
+		"es": {Nombre: "Alfonso Adiego", Titular: "Arquitecto de software",
+			SobreMi: cv.SobreMi{Parrafos: []string{"Hola desde las pruebas."}}},
+	}
 }
 
 // arrancar levanta el servidor y devuelve su dirección.
@@ -45,7 +51,7 @@ func arrancar(t *testing.T, cfg Config) string {
 	if cfg.Rafaga == 0 {
 		cfg.Rafaga, cfg.Intervalo = 100, time.Millisecond
 	}
-	srv, err := Nuevo(cfg, cvPrueba())
+	srv, err := Nuevo(cfg, cvsPrueba())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -139,20 +145,36 @@ func abrirAppConEntrada(t *testing.T, c *gossh.Client) (*gossh.Session, *salidaS
 
 func TestSinPTYDevuelveTextoPlano(t *testing.T) {
 	dir := arrancar(t, Config{})
-	s, err := conectar(t, dir).NewSession()
-	if err != nil {
-		t.Fatal(err)
+	casos := []struct {
+		lang, debe, seccion string
+	}{
+		{"", "Hello from the tests.", "ABOUT"},                 // sin LANG: inglés
+		{"es_ES.UTF-8", "Hola desde las pruebas.", "SOBRE MÍ"}, // LANG español
+		{"en_GB.UTF-8", "Hello from the tests.", "ABOUT"},
 	}
-	out, err := s.Output("")
-	if err != nil {
-		t.Fatalf("la sesión sin PTY debería acabar bien: %v", err)
-	}
-	txt := string(out)
-	if !strings.Contains(txt, "Alfonso Adiego") || !strings.Contains(txt, "Hola desde las pruebas.") {
-		t.Errorf("no llega el CV en texto plano:\n%s", txt)
-	}
-	if strings.Contains(txt, "\x1b[") {
-		t.Error("el texto plano no debe llevar códigos de color")
+	for _, c := range casos {
+		t.Run("LANG="+c.lang, func(t *testing.T) {
+			s, err := conectar(t, dir).NewSession()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if c.lang != "" {
+				if err := s.Setenv("LANG", c.lang); err != nil {
+					t.Fatal(err)
+				}
+			}
+			out, err := s.Output("")
+			if err != nil {
+				t.Fatalf("la sesión sin PTY debería acabar bien: %v", err)
+			}
+			txt := string(out)
+			if !strings.Contains(txt, "Alfonso Adiego") || !strings.Contains(txt, c.debe) || !strings.Contains(txt, c.seccion) {
+				t.Errorf("no llega el CV en el idioma esperado:\n%s", txt)
+			}
+			if strings.Contains(txt, "\x1b[") {
+				t.Error("el texto plano no debe llevar códigos de color")
+			}
+		})
 	}
 }
 
@@ -177,7 +199,7 @@ func TestDespedidaAlSalir(t *testing.T) {
 		t.Fatalf("la sesión debería cerrarse limpia: %v", err)
 	}
 	txt := out.String()
-	if !strings.Contains(txt, MsgDespedida) {
+	if !strings.Contains(txt, textos.De("en").Despedida) {
 		t.Error("falta la despedida")
 	}
 	if !strings.Contains(txt, "\x1b]111") {
@@ -195,7 +217,7 @@ func TestCierrePorDuracion(t *testing.T) {
 	case <-time.After(5 * time.Second):
 		t.Fatal("la sesión no se cerró al acabar el tiempo")
 	}
-	if !strings.Contains(out.String(), MsgTiempo) {
+	if !strings.Contains(out.String(), textos.De("en").FinTiempo) {
 		t.Error("falta el aviso de fin de tiempo")
 	}
 }
@@ -216,7 +238,7 @@ func TestLimitePorIP(t *testing.T) {
 	if !errors.As(err, &salida) || salida.ExitStatus() == 0 {
 		t.Errorf("la tercera sesión debería rechazarse con error; err = %v", err)
 	}
-	if !strings.Contains(out.String(), "Demasiadas sesiones") {
+	if !strings.Contains(out.String(), limite.MsgLimite) {
 		t.Errorf("falta el aviso de límite; salida: %q", out.String())
 	}
 }

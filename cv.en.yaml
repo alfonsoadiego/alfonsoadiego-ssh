@@ -1,0 +1,200 @@
+# Résumé content served over SSH — English version (the default).
+# The Spanish version lives in cv.es.yaml; keep both in sync.
+#
+# Editable without touching code: the binary embeds a copy (go:embed) and,
+# when started with -cv-dir /path (or CVSSH_CV_DIR), reads cv.en.yaml and
+# cv.es.yaml from that directory instead.
+#
+# Sources: the PDF résumé (April 2026), LinkedIn and the website.
+# This is public: no phone number or address here.
+
+nombre: Alfonso Adiego
+titular: Software Architect · Java Expert
+lema: Software architect, yacht master, bike enthusiast and father of three.
+web: https://alfonsoadiego.es
+
+sobre_mi:
+  parrafos:
+    - >-
+      15 years designing and building high-availability distributed systems
+      across banking, fintech and healthcare. Currently leading the
+      architecture and SDK development for a large-scale
+      monolith-to-microservices migration on Azure.
+    - >-
+      Hands-on architect: I design systems and I build them. Strong
+      background in platform engineering, event-driven architectures and
+      the shared foundations that development teams rely on.
+    - >-
+      I enjoy untangling complex systems: carving out domains, drawing
+      clear boundaries between services and leaving behind a codebase the
+      next team actually wants to work on.
+    - >-
+      Away from the keyboard: yacht master, bike enthusiast and father of
+      three. I run my own self-hosted cloud at home, where I try out new
+      technologies and patterns before taking them to work.
+  habilidades:
+    - Java
+    - Spring Boot
+    - Microservices
+    - Event-driven architecture
+    - DDD
+    - CQRS
+    - Sagas
+    - Kubernetes
+    - ArgoCD
+    - Terraform
+    - Kafka
+    - RabbitMQ
+    - Keycloak
+    - Kong
+    - OpenTelemetry
+    - TDD
+    - ADR
+
+experiencia:
+  - puesto: Technology Senior Architect
+    empresa: Accenture
+    periodo: Feb 2026 – present
+    descripcion: >-
+      Leading the architecture office for the monolith-to-microservices
+      migration of Spain's largest private hospital group: 24 business
+      verticals on Azure and AKS.
+    logros:
+      - >-
+        Designing and building the internal SDK that enforces architectural
+        decisions across all development teams: shared libraries, CI/CD
+        templates, messaging, security and observability modules.
+      - >-
+        Architecture reference, integration patterns and decomposition
+        strategy for the monolith.
+      - >-
+        Architecture governance from scratch: ADR framework, documentation
+        standards and decision-making processes.
+    tecnologias: [Java, Spring Boot, Azure, AKS, ADR]
+
+  - puesto: Senior Software Engineer (architecture track)
+    empresa: The Workshop
+    periodo: Jun 2022 – Feb 2026
+    descripcion: >-
+      High-concurrency, event-driven microservices for the Players
+      division, handling millions of transactions with 99.99% uptime.
+    logros:
+      - >-
+        Drove key architectural decisions: tech stack selection, service
+        boundaries and integration patterns.
+      - >-
+        Made the squad a quality reference within the division, with code
+        quality, testing and observability standards adopted by the whole
+        team.
+      - Mentored junior and mid-level developers in design and architecture.
+    tecnologias: [Java, Spring Boot, Microservices, Events, Observability]
+
+  - puesto: Senior Software Engineer & Tech Lead
+    empresa: Mercury Trade Finance (Banco Santander)
+    periodo: Oct 2012 – Jun 2022
+    descripcion: >-
+      Led engineering teams for GTS (Banco Santander) and Comex
+      (Liberbank), both global trade finance systems, with projects for
+      Santander Spain, Germany and Mexico. Tech lead since 2017.
+    logros:
+      - >-
+        Architected a resilient banking core with Java/Spring microservices,
+        Oracle, and coordination via RabbitMQ and IBM MQ.
+      - >-
+        Delivered both systems to production with complex migration
+        strategies and zero-downtime deployments.
+      - >-
+        Continuous delivery with Jenkins, GitLab and Kubernetes, cutting
+        deployment time by 70%.
+    tecnologias: [Java, Spring, Oracle, RabbitMQ, IBM MQ, Jenkins, Kubernetes]
+
+  - puesto: Programmer (intern)
+    empresa: UNED
+    periodo: 2007 – 2010
+    descripcion: Software development and systems maintenance.
+
+  - puesto: Web developer
+    empresa: Centro de Investigación y Desarrollo
+    periodo: 2004 – 2006
+    descripcion: Web development and systems maintenance.
+
+formacion:
+  - titulo: Computer Science Engineering
+    centro: UNED, Cartagena
+    periodo: 2005 – 2010
+  - titulo: Software Development vocational training
+    centro: IES Carlos III, Cartagena
+    periodo: 2003 – 2005
+  - titulo: Certified Scrum Master
+    centro: EuropeanScrum.com
+    periodo: "2020"
+
+proyectos:
+  - nombre: Résumé over SSH
+    descripcion: >-
+      What you're looking at: a Go app that serves a terminal UI over SSH,
+      with no shell or system users behind it. Built with Wish, Bubble Tea,
+      Lip Gloss and Harmonica.
+    tecnologias: [Go, Wish, Bubble Tea, Lip Gloss, Harmonica]
+    enlace: ssh alfonsoadiego.es
+  - nombre: Training Log
+    descripcion: >-
+      My training calendar. The plan lives in a YAML file and activities
+      arrive from Strava on their own (OAuth and webhook); each planned
+      session is matched against what I actually did that day and marked
+      as done, partial or pending. With route maps.
+    tecnologias: [Astro, Node.js, Strava API, Leaflet, YAML]
+  - nombre: Transcriber
+    descripcion: >-
+      Captures audio from any PipeWire source, transcribes it locally with
+      Whisper (live or offline, telling speakers apart) and writes the
+      meeting minutes with Claude. Web UI, CLI and TUI.
+    tecnologias: [Python, faster-whisper, pyannote, PipeWire, Claude, Docker]
+  - nombre: Mini Retro
+    descripcion: >-
+      Self-hosted collaborative retrospective board: everyone sees changes
+      instantly, with configurable columns, card authorship and Keycloak
+      sign-in. Only three production dependencies.
+    tecnologias: [Bun, Hono, Lit, SQLite, WebSocket, Keycloak]
+  - nombre: Face recognition
+    descripcion: >-
+      Face recognition for my darktable photo catalogue: detects faces,
+      clusters them by similarity (DBSCAN), lets me name each person from a
+      web UI and writes the tags back to darktable. Fully local, no GPU.
+    tecnologias: [Python, face_recognition, scikit-learn, Flask, Docker]
+  - nombre: Self-hosted cloud
+    descripcion: >-
+      My home lab: my own Kubernetes with GitOps, single sign-on, API
+      gateway, CI/CD and observability. Where I try out technologies and
+      architecture patterns before using them at work.
+    tecnologias: [Kubernetes, Keycloak, Kong, GitLab CI, Prometheus, Grafana]
+    enlace: https://alfonsoadiego.es
+  - nombre: Personal website
+    descripcion: >-
+      alfonsoadiego.es: a lightweight static page built with React 19,
+      TypeScript and Vite, with continuous integration and delivery.
+    tecnologias: [React, TypeScript, Vite, Sass, GitLab CI]
+    enlace: https://alfonsoadiego.es
+
+contacto:
+  intro: >-
+    Got a project that needs untangling? Want to chat about software
+    architecture? Or maybe you just want to argue about why Java is, and
+    always will be, the GOAT (but I'm happy to discuss). Find me on the
+    usual social media suspects.
+  enlaces:
+    - etiqueta: Email
+      valor: alfonsoadiego+contact@gmail.com
+      url: mailto:alfonsoadiego+contact@gmail.com
+    - etiqueta: LinkedIn
+      valor: linkedin.com/in/alfonso-adiego
+      url: https://linkedin.com/in/alfonso-adiego
+    - etiqueta: GitHub
+      valor: github.com/alfonsoadiego
+      url: https://github.com/alfonsoadiego
+    - etiqueta: Twitter
+      valor: "@alfonso_adiego"
+      url: https://twitter.com/alfonso_adiego
+    - etiqueta: Web
+      valor: alfonsoadiego.es
+      url: https://alfonsoadiego.es

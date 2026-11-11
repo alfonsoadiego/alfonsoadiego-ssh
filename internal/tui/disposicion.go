@@ -48,9 +48,9 @@ func (m *Modelo) redimensionar(ancho, alto int) {
 	if interior >= anchoMinDesliz {
 		interior -= int(2 * desplaz)
 	}
-	m.contenido = make([]string, len(nombresSecciones))
-	for i := range nombresSecciones {
-		m.contenido[i] = renderSeccion(i, m.cv, m.e, interior)
+	m.contenido = make([]string, numSecciones)
+	for i := range numSecciones {
+		m.contenido[i] = renderSeccion(i, m.cv, m.tx, m.e, interior)
 	}
 	m.sembrarEstrellas()
 	x, w := m.posTab(m.sec)
@@ -71,9 +71,9 @@ func (m *Modelo) sembrarEstrellas() {
 
 // etiquetas de pestaña según el ancho disponible.
 func (m *Modelo) etiquetas() []string {
-	nombres := nombresSecciones
+	nombres := m.tx.Secciones
 	if m.ancho < anchoPestanasLarg {
-		nombres = nombresCortos
+		nombres = m.tx.Cortos
 	}
 	out := make([]string, len(nombres))
 	for i, n := range nombres {

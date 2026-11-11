@@ -35,10 +35,19 @@ func renderer() *lipgloss.Renderer {
 	return r
 }
 
+// cvsPrueba tiene el mismo CV en los dos idiomas salvo el primer párrafo.
+func cvsPrueba() map[string]*cv.CV {
+	en, es := cvPrueba(), cvPrueba()
+	en.SobreMi.Parrafos = []string{"Test paragraph."}
+	return map[string]*cv.CV{"en": en, "es": es}
+}
+
+// nuevoModelo arranca en español: los tests de abajo comprueban textos en
+// español; los de idioma arrancan aparte.
 func nuevoModelo(t *testing.T, ancho, alto int) (Modelo, *Estado) {
 	t.Helper()
 	est := &Estado{}
-	return Nuevo(cvPrueba(), renderer(), ancho, alto, time.Hour, time.Hour, est), est
+	return Nuevo(cvsPrueba(), "es", renderer(), ancho, alto, time.Hour, time.Hour, est), est
 }
 
 // pulsar envía una tecla al modelo y devuelve el modelo y el comando.
@@ -288,7 +297,7 @@ func TestCierrePorTiempoEInactividad(t *testing.T) {
 	for nombre, c := range casos {
 		t.Run(nombre, func(t *testing.T) {
 			est := &Estado{}
-			m := Nuevo(cvPrueba(), renderer(), 100, 30, c.duracion, c.inactividad, est)
+			m := Nuevo(cvsPrueba(), "es", renderer(), 100, 30, c.duracion, c.inactividad, est)
 			_, cmd := m.Update(tickMsg(time.Now().Add(time.Second)))
 			if !esQuit(cmd) || !est.PorTiempo {
 				t.Error("debería cerrar la sesión y marcarla como cerrada por tiempo")
@@ -330,4 +339,43 @@ func TestTamanoMinusculoNoRompe(t *testing.T) {
 		m, _ = pulsar(m, tecla)
 	}
 	_ = asentar(m).View()
+}
+
+func TestIdiomaPorDefectoYRotacion(t *testing.T) {
+	est := &Estado{}
+	m := Nuevo(cvsPrueba(), "", renderer(), 120, 40, time.Hour, time.Hour, est)
+	m, _ = pulsar(m, "enter")
+	m = asentar(m)
+	if m.Idioma() != "en" || est.Idioma != "en" {
+		t.Fatalf("sin idioma debe arrancar en inglés; está en %q", m.Idioma())
+	}
+	v := ansi.Strip(m.View())
+	if !strings.Contains(v, "1 About") || !strings.Contains(v, "Test paragraph.") || !strings.Contains(v, "quit") {
+		t.Error("la interfaz y el contenido deberían estar en inglés")
+	}
+
+	m, _ = pulsar(m, "i")
+	m = asentar(m)
+	if m.Idioma() != "es" || est.Idioma != "es" {
+		t.Fatalf("la i debería pasar a español; está en %q", m.Idioma())
+	}
+	v = ansi.Strip(m.View())
+	if !strings.Contains(v, "1 Sobre mí") || !strings.Contains(v, "Párrafo de prueba.") || !strings.Contains(v, "salir") {
+		t.Error("la interfaz y el contenido deberían estar en español")
+	}
+	if !strings.Contains(v, "Español") {
+		t.Error("debería avisar del idioma nuevo en el pie")
+	}
+
+	m, _ = pulsar(m, "i")
+	if m.Idioma() != "en" {
+		t.Error("otra i debería volver al inglés")
+	}
+}
+
+func TestIdiomaDesconocidoCaeEnIngles(t *testing.T) {
+	m := Nuevo(cvsPrueba(), "fr", renderer(), 100, 30, time.Hour, time.Hour, &Estado{})
+	if m.Idioma() != "en" {
+		t.Errorf("idioma = %q", m.Idioma())
+	}
 }
