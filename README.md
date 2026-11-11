@@ -1,0 +1,67 @@
+# alfonsoadiego-ssh
+
+Mi currículum, interactivo, por SSH:
+
+```sh
+ssh alfonsoadiego.es
+```
+
+Quien se conecta entra directamente en una aplicación de terminal (sin shell
+ni usuarios de sistema detrás), hecha en Go con
+[Wish](https://github.com/charmbracelet/wish),
+[Bubble Tea](https://github.com/charmbracelet/bubbletea),
+[Lip Gloss](https://github.com/charmbracelet/lipgloss) y
+[Harmonica](https://github.com/charmbracelet/harmonica).
+
+- Intro con cielo de estrellas y el nombre apareciendo con un barrido.
+- Secciones (Sobre mí, Experiencia, Proyectos, Contacto) con subrayado que se
+  desliza con muelle y contenido que entra en cascada.
+- Se adapta al tamaño de la terminal: rótulo grande, nombre compacto o
+  pestañas cortas según el espacio.
+- Enlaces de contacto clicables (OSC 8) en las terminales que lo soportan.
+- Sin PTY (`ssh -T`, o con un comando) devuelve el CV en texto plano.
+
+## Contenido
+
+Todo el texto está en [`cv.yaml`](cv.yaml). El binario lleva una copia
+embebida; para cambiar el contenido sin recompilar, arranca con
+`-cv /ruta/cv.yaml`.
+
+## Probar en local
+
+```sh
+go run .                     # escucha en 127.0.0.1:23234
+ssh -p 23234 localhost
+ssh -T -p 23234 localhost    # versión en texto plano
+```
+
+La primera vez crea la clave de host en `.ssh/cvssh_ed25519` (ignorada por git).
+
+## Opciones
+
+Cada opción admite también variable de entorno.
+
+| Opción | Entorno | Por defecto | Qué hace |
+|---|---|---|---|
+| `-host` | `CVSSH_HOST` | `127.0.0.1` | Dirección de escucha (`0.0.0.0` en producción) |
+| `-puerto` | `CVSSH_PUERTO` | `23234` | Puerto SSH (`22` en producción) |
+| `-cv` | `CVSSH_CV` | (embebido) | YAML del CV |
+| `-clave` | `CVSSH_CLAVE` | `.ssh/cvssh_ed25519` | Clave de host; se crea si no existe |
+| `-max-por-ip` | `CVSSH_MAX_POR_IP` | `3` | Sesiones simultáneas por IP |
+| `-max-total` | `CVSSH_MAX_TOTAL` | `100` | Sesiones simultáneas en total |
+| `-duracion` | `CVSSH_DURACION` | `15m` | Duración máxima de una sesión |
+| `-inactividad` | `CVSSH_INACTIVIDAD` | `5m` | Cierre por inactividad |
+
+Además, cada IP puede abrir una ráfaga de 6 sesiones nuevas y, después, una
+cada 2 segundos.
+
+## Producción
+
+Pensado para una máquina pequeña de Hetzner: la app en el puerto 22 y el SSH
+de administración movido a otro puerto. Hay una unidad de systemd de ejemplo
+en [`deploy/cvssh.service`](deploy/cvssh.service): corre con un usuario sin
+privilegios y la capacidad `CAP_NET_BIND_SERVICE` para poder abrir el 22.
+
+```sh
+GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -o cvssh .   # o GOARCH=arm64
+```

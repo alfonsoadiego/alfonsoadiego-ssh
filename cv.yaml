@@ -1,0 +1,96 @@
+# Contenido del currículum que sirve la app por SSH.
+#
+# Se puede editar sin tocar código: el binario lleva una copia embebida
+# (go:embed) y, si se arranca con -cv /ruta/cv.yaml (o CVSSH_CV), usa ese
+# fichero en su lugar.
+#
+# Fuente: la web actual (alfonsoadiego.es). La web no detalla empresas,
+# fechas ni proyectos concretos: lo marcado con «PENDIENTE» hay que
+# completarlo a mano.
+
+nombre: Alfonso Adiego
+titular: Arquitecto de software · Experto en Java
+lema: Arquitecto de software, patrón de yate, ciclista y padre de dos.
+web: https://alfonsoadiego.es
+
+sobre_mi:
+  parrafos:
+    - >-
+      Soy arquitecto de software especializado en el ecosistema Java y
+      Spring, en Domain-Driven Design, TDD y en la ingeniería de software
+      moderna. Me dedico a construir sistemas empresariales escalables.
+    - >-
+      Me gusta desenredar sistemas complejos: separar dominios, poner
+      límites claros entre servicios y dejar una base de código en la que
+      el siguiente equipo quiera trabajar.
+    - >-
+      Fuera del teclado: patrón de yate, aficionado a la bici y padre de
+      dos.
+  habilidades:
+    - Java
+    - Spring Boot
+    - Maven
+    - DDD
+    - TDD
+    - Microservicios
+    - Arquitectura empresarial
+    - Kubernetes
+    - Go
+
+experiencia:
+  # PENDIENTE: completar con empresas, fechas y logros reales.
+  - puesto: Arquitecto de software
+    empresa: PENDIENTE (empresa)
+    periodo: PENDIENTE – actualidad
+    descripcion: >-
+      Diseño de arquitectura para sistemas empresariales en Java/Spring:
+      modelado de dominio con DDD, microservicios y prácticas de calidad
+      guiadas por pruebas.
+    logros:
+      - PENDIENTE (logro 1)
+      - PENDIENTE (logro 2)
+    tecnologias: [Java, Spring Boot, Maven, DDD, TDD]
+  - puesto: Desarrollador Java
+    empresa: PENDIENTE (empresa)
+    periodo: PENDIENTE
+    descripcion: >-
+      PENDIENTE: descripción del puesto.
+    tecnologias: [Java, Spring]
+
+proyectos:
+  - nombre: Currículum por SSH
+    descripcion: >-
+      Esto que estás viendo: una app en Go que sirve una interfaz de texto
+      por SSH, sin shell ni usuarios de sistema detrás. Hecha con Wish,
+      Bubble Tea, Lip Gloss y Harmonica.
+    tecnologias: [Go, Wish, Bubble Tea, Lip Gloss, Harmonica]
+    enlace: ssh alfonsoadiego.es
+  - nombre: Página personal
+    descripcion: >-
+      La web alfonsoadiego.es: una página estática ligera con React 19,
+      TypeScript y Vite, con integración y despliegue continuos.
+    tecnologias: [React, TypeScript, Vite, Sass, GitLab CI]
+    enlace: https://alfonsoadiego.es
+
+contacto:
+  intro: >-
+    ¿Tienes un proyecto que hay que desenredar? ¿Quieres hablar de
+    arquitectura de software? ¿O prefieres discutir por qué Java es, y
+    siempre será, el GOAT? (aunque estoy abierto a debatirlo).
+    Me encontrarás en los sitios de siempre.
+  enlaces:
+    - etiqueta: Correo
+      valor: alfonsoadiego+contact@gmail.com
+      url: mailto:alfonsoadiego+contact@gmail.com
+    - etiqueta: LinkedIn
+      valor: linkedin.com/in/alfonso-adiego
+      url: https://linkedin.com/in/alfonso-adiego
+    - etiqueta: GitHub
+      valor: github.com/alfonsoadiego
+      url: https://github.com/alfonsoadiego
+    - etiqueta: Twitter
+      valor: "@alfonso_adiego"
+      url: https://twitter.com/alfonso_adiego
+    - etiqueta: Web
+      valor: alfonsoadiego.es
+      url: https://alfonsoadiego.es
