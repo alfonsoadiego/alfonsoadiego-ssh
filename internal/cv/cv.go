@@ -24,7 +24,9 @@ type CV struct {
 	Experiencia []Puesto   `yaml:"experiencia" json:"experiencia"`
 	Formacion   []Estudio  `yaml:"formacion" json:"formacion"`
 	Proyectos   []Proyecto `yaml:"proyectos" json:"proyectos"`
-	Contacto    Contacto   `yaml:"contacto" json:"contacto"`
+	// ProyectosIntro es la entradilla que va antes de la lista de proyectos.
+	ProyectosIntro string   `yaml:"proyectos_intro" json:"proyectos_intro"`
+	Contacto       Contacto `yaml:"contacto" json:"contacto"`
 }
 
 type SobreMi struct {
@@ -176,6 +178,9 @@ func (c *CV) TextoPlano(ancho int, tx textos.Textos) string {
 	}
 
 	b.WriteString(titulo(tx.Secciones[2]))
+	if c.ProyectosIntro != "" {
+		b.WriteString(envolver(c.ProyectosIntro, 0) + "\n\n")
+	}
 	for _, p := range c.Proyectos {
 		b.WriteString("* " + p.Nombre + "\n")
 		b.WriteString(envolver(p.Descripcion, 2) + "\n")

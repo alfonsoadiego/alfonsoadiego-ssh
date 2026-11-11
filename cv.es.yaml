@@ -130,6 +130,10 @@ formacion:
     centro: EuropeanScrum.com
     periodo: "2020"
 
+proyectos_intro: >-
+  Pequeños proyectos personales: herramientas que me hago para mí, que me
+  gusta tener a mano y que me gusta enseñar.
+
 proyectos:
   - nombre: Currículum por SSH
     descripcion: >-

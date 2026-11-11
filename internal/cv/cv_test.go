@@ -27,6 +27,7 @@ experiencia:
     tecnologias: [Go]
 formacion:
   - {titulo: Ingeniería, centro: Universidad, periodo: 2005 – 2010}
+proyectos_intro: Mis proyectos.
 proyectos:
   - nombre: Proyecto X
     descripcion: Algo útil.
@@ -88,7 +89,7 @@ func TestTextoPlano(t *testing.T) {
 	txt := c.TextoPlano(ancho, textos.De("es"))
 
 	for _, debe := range []string{"Ana Prueba", "SOBRE MÍ", "EXPERIENCIA", "Arquitecta — ACME (2020 – hoy)",
-		"PROYECTOS", "→ https://ejemplo.es", "CONTACTO", "ana@ejemplo.es", "Habilidades: Go, Java", "FORMACIÓN", "Ingeniería — Universidad (2005 – 2010)"} {
+		"PROYECTOS", "Mis proyectos.", "→ https://ejemplo.es", "CONTACTO", "ana@ejemplo.es", "Habilidades: Go, Java", "FORMACIÓN", "Ingeniería — Universidad (2005 – 2010)"} {
 		if !strings.Contains(txt, debe) {
 			t.Errorf("falta %q en el texto plano", debe)
 		}

@@ -22,8 +22,9 @@ func cvPrueba() *cv.CV {
 		SobreMi: cv.SobreMi{Parrafos: []string{"Párrafo de prueba."}, Habilidades: []string{"Java", "Go", "Kubernetes"}},
 		Experiencia: []cv.Puesto{{Puesto: "Arquitecto", Empresa: "ACME", Periodo: "2020 – hoy",
 			Descripcion: "Diseño.", Logros: []string{"Logro"}, Tecnologias: []string{"Java"}}},
-		Formacion: []cv.Estudio{{Titulo: "Ingeniería", Centro: "Universidad", Periodo: "2010"}},
-		Proyectos: []cv.Proyecto{{Nombre: "Proyecto A", Descripcion: "Uno."}, {Nombre: "Proyecto B", Descripcion: "Dos."}},
+		Formacion:      []cv.Estudio{{Titulo: "Ingeniería", Centro: "Universidad", Periodo: "2010"}},
+		ProyectosIntro: "Entradilla de proyectos.",
+		Proyectos:      []cv.Proyecto{{Nombre: "Proyecto A", Descripcion: "Uno."}, {Nombre: "Proyecto B", Descripcion: "Dos."}},
 		Contacto: cv.Contacto{Intro: "Hola.", Enlaces: []cv.Enlace{
 			{Etiqueta: "Correo", Valor: "a@b.es", URL: "mailto:a@b.es"}}},
 	}
@@ -206,7 +207,7 @@ func TestNavegacion(t *testing.T) {
 func TestContenidoDeCadaSeccion(t *testing.T) {
 	m, _ := nuevoModelo(t, 120, 50)
 	m, _ = pulsar(m, "enter")
-	esperado := map[string]string{"1": "Párrafo de prueba.", "2": "Universidad", "3": "Proyecto B", "4": "a@b.es"}
+	esperado := map[string]string{"1": "Párrafo de prueba.", "2": "Universidad", "3": "Entradilla de proyectos.", "4": "a@b.es"}
 	for tecla, texto := range esperado {
 		m, _ = pulsar(m, tecla)
 		m = asentar(m)

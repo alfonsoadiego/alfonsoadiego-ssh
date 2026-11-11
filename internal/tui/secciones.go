@@ -118,6 +118,9 @@ func tarjeta(p cv.Proyecto, e estilos, ancho, alto, i int) string {
 
 func proyectos(c *cv.CV, e estilos, ancho int) string {
 	var filas []string
+	if c.ProyectosIntro != "" {
+		filas = append(filas, e.lema.Width(ancho).Render(c.ProyectosIntro), "")
+	}
 	if ancho >= 76 {
 		w := (ancho - 2) / 2
 		for i := 0; i < len(c.Proyectos); i += 2 {

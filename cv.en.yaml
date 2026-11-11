@@ -129,6 +129,10 @@ formacion:
     centro: EuropeanScrum.com
     periodo: "2020"
 
+proyectos_intro: >-
+  Small personal projects: tools I build for myself, that I like to keep
+  close at hand and enjoy showing.
+
 proyectos:
   - nombre: Résumé over SSH
     descripcion: >-
