@@ -10,7 +10,7 @@
 
 nombre: Alfonso Adiego
 titular: Arquitecto de software · Experto en Java
-lema: Arquitecto de software, patrón de yate, ciclista y padre de dos.
+lema: Arquitecto de software, patrón de yate, ciclista y padre de tres.
 web: https://alfonsoadiego.es
 
 sobre_mi:
@@ -25,7 +25,7 @@ sobre_mi:
       el siguiente equipo quiera trabajar.
     - >-
       Fuera del teclado: patrón de yate, aficionado a la bici y padre de
-      dos.
+      tres.
   habilidades:
     - Java
     - Spring Boot
