@@ -1,0 +1,121 @@
+# Pipeline del currículum por SSH.
+#
+#   test     → go vet y tests (con detector de carreras) y cobertura
+#   analysis → SonarQube (solo si el grupo tiene SONAR_TOKEN)
+#   build    → binarios estáticos linux/amd64 y linux/arm64
+#   publish  → binarios al Package Registry e imagen al Container Registry
+#              (solo en master y en tags)
+
+stages:
+  - test
+  - analysis
+  - build
+  - publish
+
+variables:
+  GO_IMAGE: golang:1.27
+  GOPATH: $CI_PROJECT_DIR/.go
+  GOFLAGS: -mod=readonly
+  # Versión del paquete: el tag si lo hay; si no, 0.1.<nº de pipeline>.
+  VERSION: 0.1.$CI_PIPELINE_IID
+  DOCKER_TLS_CERTDIR: ""
+
+workflow:
+  rules:
+    - if: $CI_COMMIT_TAG
+      variables:
+        VERSION: $CI_COMMIT_TAG
+    - when: always
+
+cache:
+  key:
+    files:
+      - go.sum
+  paths:
+    - .go/pkg/mod/
+
+test:
+  stage: test
+  image: $GO_IMAGE
+  script:
+    - test -z "$(gofmt -l . | grep -v '^.go/')" || { gofmt -l . ; echo "Código sin formatear"; exit 1; }
+    - go vet ./...
+    # -json para Sonar; la salida legible va al log con el resumen de cobertura.
+    - go test -race -count=1 -coverpkg=./... -coverprofile=coverage.out -json ./... > test-report.json || { grep -h '"Action":"fail"' test-report.json | head -20; exit 1; }
+    - go tool cover -func=coverage.out | tail -1
+  coverage: '/total:\s+\(statements\)\s+(\d+(?:\.\d+)?)%/'
+  artifacts:
+    when: always
+    paths:
+      - coverage.out
+      - test-report.json
+    expire_in: 1 week
+
+sonar:
+  stage: analysis
+  image:
+    name: sonarsource/sonar-scanner-cli:latest
+    entrypoint: [""]
+  needs:
+    - job: test
+      artifacts: true
+  variables:
+    GIT_DEPTH: "0"
+  cache: []
+  script:
+    - sonar-scanner -Dsonar.host.url=${SONAR_HOST_URL} -Dsonar.token=${SONAR_TOKEN}
+  allow_failure: true # un bloqueo de red (LaLiga) no debe tumbar la pipeline
+  rules:
+    - if: $SONAR_TOKEN
+
+build:
+  stage: build
+  image: $GO_IMAGE
+  needs: [test]
+  parallel:
+    matrix:
+      - GOARCH: [amd64, arm64]
+  variables:
+    CGO_ENABLED: "0"
+    GOOS: linux
+  script:
+    - go build -trimpath -ldflags="-s -w" -o cvssh-linux-$GOARCH .
+    - ls -lh cvssh-linux-$GOARCH
+  artifacts:
+    paths:
+      - cvssh-linux-$GOARCH
+    expire_in: 1 week
+
+paquete:
+  stage: publish
+  image: curlimages/curl:latest
+  needs: [build]
+  cache: []
+  script:
+    - |
+      for f in cvssh-linux-amd64 cvssh-linux-arm64; do
+        curl --fail --silent --show-error --header "JOB-TOKEN: $CI_JOB_TOKEN" \
+          --upload-file "$f" \
+          "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/cvssh/${VERSION}/$f"
+        echo "Publicado $f ($VERSION)"
+      done
+  rules:
+    - if: $CI_COMMIT_TAG
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+imagen:
+  stage: publish
+  image: docker:27
+  services:
+    - docker:27-dind
+  needs: [test]
+  cache: []
+  before_script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+  script:
+    - docker build -t "$CI_REGISTRY_IMAGE:$VERSION" -t "$CI_REGISTRY_IMAGE:latest" .
+    - docker push "$CI_REGISTRY_IMAGE:$VERSION"
+    - docker push "$CI_REGISTRY_IMAGE:latest"
+  rules:
+    - if: $CI_COMMIT_TAG
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

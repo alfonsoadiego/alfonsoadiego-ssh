@@ -69,6 +69,28 @@ Cada opción admite también variable de entorno.
 Además, cada IP puede abrir una ráfaga de 6 sesiones nuevas y, después, una
 cada 2 segundos.
 
+## Pipeline y artefactos
+
+La pipeline de GitLab pasa `gofmt`, `go vet` y los tests con detector de
+carreras, manda la cobertura a SonarQube y compila binarios estáticos para
+linux/amd64 y linux/arm64. En `master` y en los tags publica:
+
+- **Binarios** en el Package Registry (paquete genérico `cvssh`):
+
+  ```sh
+  curl -fLo cvssh --header "PRIVATE-TOKEN: <token>" \
+    "http://192.168.1.11/api/v4/projects/apps%2Falfonsoadiego-ssh/packages/generic/cvssh/<versión>/cvssh-linux-amd64"
+  sudo install -m 755 cvssh /usr/local/bin/cvssh
+  ```
+
+- **Imagen** en el Container Registry:
+
+  ```sh
+  docker run -d --name cvssh -p 22:2222 -v cvssh:/data <registro>/apps/alfonsoadiego-ssh:latest
+  ```
+
+La versión es el tag (`v1.0.0`) o, en `master`, `0.1.<nº de pipeline>`.
+
 ## Producción
 
 Pensado para una máquina pequeña de Hetzner: la app en el puerto 22 y el SSH
