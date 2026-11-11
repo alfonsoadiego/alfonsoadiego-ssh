@@ -72,7 +72,7 @@ func (e estilos) pintarRotulo(lineas []string, fase, revelado float64) string {
 		}
 	}
 	borde := revelado * float64(ancho+4)
-	blanco := e.r.NewStyle().Foreground(lipgloss.Color("#FFFFFF")).Bold(true)
+	blanco := e.r.NewStyle().Foreground(lipgloss.Color(e.tema.Brillante)).Bold(true)
 	out := make([]string, len(lineas))
 	for f, l := range lineas {
 		var b strings.Builder
@@ -86,7 +86,7 @@ func (e estilos) pintarRotulo(lineas []string, fase, revelado float64) string {
 			case borde-x < 2 && revelado < 1:
 				b.WriteString(blanco.Render(string(ch)))
 			default:
-				c := degradado(fase + x/float64(ancho)*0.6)
+				c := e.degradado(fase + x/float64(ancho)*0.6)
 				b.WriteString(e.r.NewStyle().Foreground(lipgloss.Color(c.Hex())).Render(string(ch)))
 			}
 		}

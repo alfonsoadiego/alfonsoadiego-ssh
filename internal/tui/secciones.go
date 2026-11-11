@@ -31,7 +31,7 @@ func prefijar(bloque, pre string) string {
 func renderSeccion(i int, c *cv.CV, e estilos, ancho int) string {
 	switch i {
 	case 0:
-		return sobreMi(c, e, ancho)
+		return sobreMi(c, e, ancho, 1)
 	case 1:
 		return experiencia(c, e, ancho)
 	case 2:
@@ -41,16 +41,43 @@ func renderSeccion(i int, c *cv.CV, e estilos, ancho int) string {
 	}
 }
 
-func sobreMi(c *cv.CV, e estilos, ancho int) string {
-	var b []string
+// sobreMi pone el retrato pixelado a la izquierda del texto si cabe, o
+// encima si la terminal es estrecha. revelado (0..1) es la fracción de
+// píxeles del retrato ya visibles (para la transición de entrada).
+func sobreMi(c *cv.CV, e estilos, ancho int, revelado float64) string {
+	const hueco = 3
+	conRetrato := AnchoRetrato() > 0 && ancho >= 30
+	alLado := conRetrato && ancho-AnchoRetrato()-hueco >= 40
+
+	anchoTexto := ancho
+	if alLado {
+		anchoTexto = ancho - AnchoRetrato() - hueco
+	}
+	var texto []string
 	if c.Lema != "" {
-		b = append(b, e.lema.Width(ancho).Render("❝ "+c.Lema+" ❞"), "")
+		texto = append(texto, e.lema.Width(anchoTexto).Render("❝ "+c.Lema+" ❞"), "")
 	}
-	for _, p := range c.SobreMi.Parrafos {
-		b = append(b, e.parrafo(p, ancho), "")
+	for i, p := range c.SobreMi.Parrafos {
+		if i > 0 {
+			texto = append(texto, "")
+		}
+		texto = append(texto, e.parrafo(p, anchoTexto))
 	}
+	cuerpo := strings.Join(texto, "\n")
+
+	if conRetrato {
+		pie := e.tenue.Width(AnchoRetrato()).Align(lipgloss.Center).Render("26×30 px de mí")
+		foto := e.retrato(revelado) + "\n" + pie
+		if alLado {
+			cuerpo = lipgloss.JoinHorizontal(lipgloss.Top, foto, strings.Repeat(" ", hueco), cuerpo)
+		} else {
+			cuerpo = lipgloss.PlaceHorizontal(ancho, lipgloss.Center, foto) + "\n\n" + cuerpo
+		}
+	}
+
+	b := []string{cuerpo}
 	if len(c.SobreMi.Habilidades) > 0 {
-		b = append(b, e.titulo("Habilidades"), "", e.pastillas(c.SobreMi.Habilidades, ancho))
+		b = append(b, "", e.titulo("Habilidades"), "", e.pastillas(c.SobreMi.Habilidades, ancho))
 	}
 	return strings.Join(b, "\n")
 }
@@ -59,15 +86,15 @@ func experiencia(c *cv.CV, e estilos, ancho int) string {
 	barra := e.tenue.Render("│ ")
 	var b []string
 	for i, p := range c.Experiencia {
-		punto := e.r.NewStyle().Foreground(lipgloss.Color(degradado(float64(i) * 0.2).Hex())).Render("● ")
+		punto := e.r.NewStyle().Foreground(lipgloss.Color(e.degradado(float64(i) * 0.2).Hex())).Render("● ")
 		b = append(b, punto+e.negrita.Render(p.Puesto))
 		var cuerpo []string
-		cuerpo = append(cuerpo, e.rosa.Render(p.Empresa)+e.tenue.Render("  ·  "+p.Periodo))
+		cuerpo = append(cuerpo, e.secundario.Render(p.Empresa)+e.tenue.Render("  ·  "+p.Periodo))
 		if p.Descripcion != "" {
 			cuerpo = append(cuerpo, e.parrafo(p.Descripcion, ancho-2))
 		}
 		for _, l := range p.Logros {
-			cuerpo = append(cuerpo, e.cian.Render("▸ ")+e.texto.Width(ancho-4).Render(l))
+			cuerpo = append(cuerpo, e.terciario.Render("▸ ")+e.texto.Width(ancho-4).Render(l))
 		}
 		if len(p.Tecnologias) > 0 {
 			cuerpo = append(cuerpo, e.pastillas(p.Tecnologias, ancho-2))
@@ -81,7 +108,7 @@ func experiencia(c *cv.CV, e estilos, ancho int) string {
 }
 
 func tarjeta(p cv.Proyecto, e estilos, ancho, alto, i int) string {
-	borde := lipgloss.Color(degradado(0.15 + float64(i)*0.25).Hex())
+	borde := lipgloss.Color(e.degradado(0.15 + float64(i)*0.25).Hex())
 	interior := ancho - 4
 	partes := []string{
 		e.negrita.Render(p.Nombre),
@@ -96,7 +123,7 @@ func tarjeta(p cv.Proyecto, e estilos, ancho, alto, i int) string {
 		if !strings.HasPrefix(url, "http") {
 			url = ""
 		}
-		partes = append(partes, "", e.cian.Render("→ ")+enlace(url, e.cian.Render(p.Enlace)))
+		partes = append(partes, "", e.terciario.Render("→ ")+enlace(url, e.terciario.Render(p.Enlace)))
 	}
 	st := e.r.NewStyle().Border(lipgloss.RoundedBorder()).BorderForeground(borde).
 		Padding(0, 1).Width(ancho - 2)
@@ -148,13 +175,13 @@ func contacto(c *cv.CV, e estilos, ancho int) string {
 		if !ok {
 			ico = "•"
 		}
-		col := e.r.NewStyle().Foreground(lipgloss.Color(degradado(float64(i) * 0.15).Hex())).Bold(true)
+		col := e.r.NewStyle().Foreground(lipgloss.Color(e.degradado(float64(i) * 0.15).Hex())).Bold(true)
 		etq := e.acento.Width(ancEtiqueta + 2).Render(l.Etiqueta)
 		b = append(b, "  "+col.Render(ico)+"  "+etq+enlace(l.URL, e.texto.Underline(true).Render(l.Valor)))
 	}
 	despedida := e.r.NewStyle().Border(lipgloss.DoubleBorder()).
-		BorderForeground(lipgloss.Color(degradado(0.5).Hex())).Padding(0, 2).
-		Render(e.grad("Gracias por pasarte por aquí", 0.0, 0.03, true) + "  " + e.rosa.Render("✦"))
+		BorderForeground(lipgloss.Color(e.degradado(0.5).Hex())).Padding(0, 2).
+		Render(e.grad("Gracias por pasarte por aquí", 0.0, 0.03, true) + "  " + e.secundario.Render("✦"))
 	b = append(b, "", "", lipgloss.PlaceHorizontal(ancho, lipgloss.Center, despedida))
 	return strings.Join(b, "\n")
 }

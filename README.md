@@ -18,6 +18,8 @@ ni usuarios de sistema detrás), hecha en Go con
   desliza con muelle y contenido que entra en cascada.
 - Se adapta al tamaño de la terminal: rótulo grande, nombre compacto o
   pestañas cortas según el espacio.
+- Siete temas de color inspirados en Omarchy (Catppuccin por defecto); se
+  rotan con `r`. Retrato pixelado (26×30) teñido con el tema.
 - Enlaces de contacto clicables (OSC 8) en las terminales que lo soportan.
 - Sin PTY (`ssh -T`, o con un comando) devuelve el CV en texto plano.
 
@@ -37,6 +39,16 @@ ssh -T -p 23234 localhost    # versión en texto plano
 ```
 
 La primera vez crea la clave de host en `.ssh/cvssh_ed25519` (ignorada por git).
+
+## Tests
+
+```sh
+go test -race ./...
+```
+
+Incluyen tests de integración que levantan el servidor SSH en un puerto
+libre y se conectan con un cliente SSH real (texto plano, app, despedida,
+cierre por tiempo y límites).
 
 ## Opciones
 
