@@ -104,6 +104,14 @@ func experiencia(c *cv.CV, e estilos, ancho int) string {
 			b = append(b, e.tenue.Render("│"))
 		}
 	}
+	if len(c.Formacion) > 0 {
+		b = append(b, "", "", e.titulo("Formación"), "")
+		for _, f := range c.Formacion {
+			linea := e.terciario.Render("◇ ") + e.negrita.Render(f.Titulo)
+			detalle := e.secundario.Render(f.Centro) + e.tenue.Render("  ·  "+f.Periodo)
+			b = append(b, linea, "  "+detalle)
+		}
+	}
 	return strings.Join(b, "\n")
 }
 

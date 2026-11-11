@@ -18,6 +18,7 @@ type CV struct {
 	Web         string     `yaml:"web"`
 	SobreMi     SobreMi    `yaml:"sobre_mi"`
 	Experiencia []Puesto   `yaml:"experiencia"`
+	Formacion   []Estudio  `yaml:"formacion"`
 	Proyectos   []Proyecto `yaml:"proyectos"`
 	Contacto    Contacto   `yaml:"contacto"`
 }
@@ -34,6 +35,12 @@ type Puesto struct {
 	Descripcion string   `yaml:"descripcion"`
 	Logros      []string `yaml:"logros"`
 	Tecnologias []string `yaml:"tecnologias"`
+}
+
+type Estudio struct {
+	Titulo  string `yaml:"titulo"`
+	Centro  string `yaml:"centro"`
+	Periodo string `yaml:"periodo"`
 }
 
 type Proyecto struct {
@@ -117,6 +124,13 @@ func (c *CV) TextoPlano(ancho int) string {
 			b.WriteString(envolver("["+strings.Join(p.Tecnologias, ", ")+"]", 2) + "\n")
 		}
 		b.WriteString("\n")
+	}
+
+	if len(c.Formacion) > 0 {
+		b.WriteString(titulo("Formación"))
+		for _, f := range c.Formacion {
+			b.WriteString(envolver(fmt.Sprintf("* %s — %s (%s)", f.Titulo, f.Centro, f.Periodo), 0) + "\n")
+		}
 	}
 
 	b.WriteString(titulo("Proyectos"))

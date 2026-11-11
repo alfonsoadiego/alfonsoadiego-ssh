@@ -4,9 +4,8 @@
 # (go:embed) y, si se arranca con -cv /ruta/cv.yaml (o CVSSH_CV), usa ese
 # fichero en su lugar.
 #
-# Fuente: la web actual (alfonsoadiego.es). La web no detalla empresas,
-# fechas ni proyectos concretos: lo marcado con «PENDIENTE» hay que
-# completarlo a mano.
+# Fuentes: el CV en PDF (abril de 2026), el perfil de LinkedIn y la web.
+# Es público: aquí no van teléfono ni dirección.
 
 nombre: Alfonso Adiego
 titular: Arquitecto de software · Experto en Java
@@ -16,46 +15,120 @@ web: https://alfonsoadiego.es
 sobre_mi:
   parrafos:
     - >-
-      Soy arquitecto de software especializado en el ecosistema Java y
-      Spring, en Domain-Driven Design, TDD y en la ingeniería de software
-      moderna. Me dedico a construir sistemas empresariales escalables.
+      Llevo 15 años diseñando y construyendo sistemas distribuidos de alta
+      disponibilidad en banca, fintech y salud. Hoy dirijo la arquitectura
+      y el desarrollo del SDK de una gran migración de monolito a
+      microservicios sobre Azure.
+    - >-
+      Soy un arquitecto con las manos en el código: diseño los sistemas y
+      los construyo. Mi terreno es la ingeniería de plataforma, las
+      arquitecturas orientadas a eventos y las bases compartidas sobre las
+      que trabajan los equipos de desarrollo.
     - >-
       Me gusta desenredar sistemas complejos: separar dominios, poner
       límites claros entre servicios y dejar una base de código en la que
       el siguiente equipo quiera trabajar.
     - >-
       Fuera del teclado: patrón de yate, aficionado a la bici y padre de
-      tres.
+      tres. En casa tengo mi propia nube, donde pruebo tecnologías y
+      patrones nuevos antes de llevarlos al trabajo.
   habilidades:
     - Java
     - Spring Boot
-    - Maven
-    - DDD
-    - TDD
     - Microservicios
-    - Arquitectura empresarial
+    - Arquitectura orientada a eventos
+    - DDD
+    - CQRS
+    - Sagas
     - Kubernetes
-    - Go
+    - ArgoCD
+    - Terraform
+    - Kafka
+    - RabbitMQ
+    - Keycloak
+    - Kong
+    - OpenTelemetry
+    - TDD
+    - ADR
 
 experiencia:
-  # PENDIENTE: completar con empresas, fechas y logros reales.
-  - puesto: Arquitecto de software
-    empresa: PENDIENTE (empresa)
-    periodo: PENDIENTE – actualidad
+  - puesto: Arquitecto sénior de tecnología
+    empresa: Accenture
+    periodo: feb. 2026 – actualidad
     descripcion: >-
-      Diseño de arquitectura para sistemas empresariales en Java/Spring:
-      modelado de dominio con DDD, microservicios y prácticas de calidad
-      guiadas por pruebas.
+      Al frente de la oficina de arquitectura en la migración de monolito a
+      microservicios del mayor grupo hospitalario privado de España: 24
+      verticales de negocio sobre Azure y AKS.
     logros:
-      - PENDIENTE (logro 1)
-      - PENDIENTE (logro 2)
-    tecnologias: [Java, Spring Boot, Maven, DDD, TDD]
-  - puesto: Desarrollador Java
-    empresa: PENDIENTE (empresa)
-    periodo: PENDIENTE
+      - >-
+        Diseño y construyo el SDK interno que aplica las decisiones de
+        arquitectura en todos los equipos: librerías compartidas,
+        plantillas de CI/CD, mensajería, seguridad y observabilidad.
+      - >-
+        Arquitectura de referencia, patrones de integración y estrategia de
+        descomposición del monolito.
+      - >-
+        Gobierno de arquitectura desde cero: decisiones registradas en ADR,
+        estándares de documentación y proceso de decisión.
+    tecnologias: [Java, Spring Boot, Azure, AKS, ADR]
+
+  - puesto: Ingeniero de software sénior (vía de arquitectura)
+    empresa: The Workshop
+    periodo: jun. 2022 – feb. 2026
     descripcion: >-
-      PENDIENTE: descripción del puesto.
-    tecnologias: [Java, Spring]
+      Microservicios orientados a eventos y de alta concurrencia para la
+      división Players: millones de transacciones con un 99,99 % de
+      disponibilidad.
+    logros:
+      - >-
+        Decisiones de arquitectura clave: elección del stack, límites entre
+        servicios y patrones de integración.
+      - >-
+        Convertí al squad en referente de calidad de la división, con
+        estándares de código, pruebas y observabilidad que adoptó todo el
+        equipo.
+      - Mentoría en diseño y arquitectura a perfiles junior y medios.
+    tecnologias: [Java, Spring Boot, Microservicios, Eventos, Observabilidad]
+
+  - puesto: Ingeniero de software sénior y líder técnico
+    empresa: Mercury Trade Finance (Banco Santander)
+    periodo: oct. 2012 – jun. 2022
+    descripcion: >-
+      Equipos de ingeniería de GTS (Banco Santander) y Comex (Liberbank),
+      plataformas globales de comercio exterior, con proyectos para
+      Santander España, Alemania y México. Líder técnico desde 2017.
+    logros:
+      - >-
+        Core bancario resiliente con microservicios Java/Spring, Oracle y
+        coordinación por RabbitMQ e IBM MQ.
+      - >-
+        Puesta en producción de ambos sistemas con migraciones complejas y
+        despliegues sin parada.
+      - >-
+        Entrega continua con Jenkins, GitLab y Kubernetes: un 70 % menos de
+        tiempo de despliegue.
+    tecnologias: [Java, Spring, Oracle, RabbitMQ, IBM MQ, Jenkins, Kubernetes]
+
+  - puesto: Programador (becario)
+    empresa: UNED
+    periodo: 2007 – 2010
+    descripcion: Desarrollo y mantenimiento de sistemas.
+
+  - puesto: Programador web
+    empresa: Centro de Investigación y Desarrollo
+    periodo: 2004 – 2006
+    descripcion: Desarrollo web y mantenimiento de sistemas.
+
+formacion:
+  - titulo: Ingeniería Informática
+    centro: UNED, Cartagena
+    periodo: 2005 – 2010
+  - titulo: Formación profesional en desarrollo de software
+    centro: IES Carlos III, Cartagena
+    periodo: 2003 – 2005
+  - titulo: Certified Scrum Master
+    centro: EuropeanScrum.com
+    periodo: "2020"
 
 proyectos:
   - nombre: Currículum por SSH
@@ -65,6 +138,14 @@ proyectos:
       Bubble Tea, Lip Gloss y Harmonica.
     tecnologias: [Go, Wish, Bubble Tea, Lip Gloss, Harmonica]
     enlace: ssh alfonsoadiego.es
+  - nombre: Nube autoalojada
+    descripcion: >-
+      Mi laboratorio en casa: Kubernetes propio con GitOps, inicio de
+      sesión único, API gateway, CI/CD y observabilidad. Donde pruebo
+      tecnologías y patrones de arquitectura antes de usarlos en el
+      trabajo.
+    tecnologias: [Kubernetes, Keycloak, Kong, GitLab CI, Prometheus, Grafana]
+    enlace: https://alfonsoadiego.es
   - nombre: Página personal
     descripcion: >-
       La web alfonsoadiego.es: una página estática ligera con React 19,
