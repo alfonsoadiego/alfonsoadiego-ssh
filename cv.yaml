@@ -151,6 +151,20 @@ proyectos:
       local con Whisper (en directo o después, separando quién habla) y
       genera el acta de la reunión con Claude. Con interfaz web, CLI y TUI.
     tecnologias: [Python, faster-whisper, pyannote, PipeWire, Claude, Docker]
+  - nombre: Mini Retro
+    descripcion: >-
+      Tablero de retrospectivas colaborativo y autoalojado: todos ven los
+      cambios al instante, con columnas configurables, autoría de cada
+      tarjeta e inicio de sesión con Keycloak. Solo tres dependencias de
+      producción.
+    tecnologias: [Bun, Hono, Lit, SQLite, WebSocket, Keycloak]
+  - nombre: Face recognition
+    descripcion: >-
+      Reconocimiento facial para mi catálogo de fotos de darktable: detecta
+      las caras, las agrupa por parecido (DBSCAN), deja identificar a cada
+      persona desde una web y escribe las etiquetas de vuelta en darktable.
+      Todo en local y sin GPU.
+    tecnologias: [Python, face_recognition, scikit-learn, Flask, Docker]
   - nombre: Nube autoalojada
     descripcion: >-
       Mi laboratorio en casa: Kubernetes propio con GitOps, inicio de
