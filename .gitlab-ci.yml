@@ -4,7 +4,9 @@
 #   analysis → SonarQube (solo si el grupo tiene SONAR_TOKEN)
 #   build    → binarios estáticos linux/amd64 y linux/arm64
 #   publish  → binarios al Package Registry e imagen al Container Registry
-#              (solo en master y en tags)
+#              (solo en master y en tags), y los datos del CV en JSON
+#              (paquete cv-datos) para la web, que se recompila sola
+#              (job «web»)
 
 stages:
   - test
@@ -119,3 +121,37 @@ imagen:
   rules:
     - if: $CI_COMMIT_TAG
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+# Los datos del CV en JSON para la web (aadiego/alfonsoadiego-homepage).
+# Se publican con la versión y como «latest», que es lo que descarga la web.
+datos:
+  stage: publish
+  image: $GO_IMAGE
+  needs: [test]
+  script:
+    - go run . -exportar-json cv-datos
+    - |
+      for v in "$VERSION" latest; do
+        for f in cv-datos/cv.en.json cv-datos/cv.es.json; do
+          curl --fail --silent --show-error --header "JOB-TOKEN: $CI_JOB_TOKEN" \
+            --upload-file "$f" \
+            "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/cv-datos/$v/$(basename "$f")"
+        done
+        echo "Publicado cv-datos $v"
+      done
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+# Si cambia el contenido del CV, se recompila la web con los datos nuevos.
+web:
+  stage: .post
+  needs: [datos]
+  trigger:
+    project: aadiego/alfonsoadiego-homepage
+    branch: master
+  allow_failure: true # el despliegue de la web aún no tiene credenciales
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes:
+        - cv.en.yaml
+        - cv.es.yaml

@@ -1,6 +1,7 @@
 package cv
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -139,5 +140,31 @@ func TestCargarIdiomas(t *testing.T) {
 
 	if _, err := CargarIdiomas(t.TempDir(), embebidos); err == nil {
 		t.Error("un directorio sin los ficheros debería dar error")
+	}
+}
+
+func TestExportarJSON(t *testing.T) {
+	c, _ := Cargar("", []byte(yamlMinimo))
+	dir := filepath.Join(t.TempDir(), "salida")
+	if err := ExportarJSON(map[string]*CV{"en": c}, dir); err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(filepath.Join(dir, "cv.en.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var crudo map[string]any
+	if err := json.Unmarshal(b, &crudo); err != nil {
+		t.Fatal(err)
+	}
+	// Los nombres de campo son los del YAML.
+	for _, k := range []string{"nombre", "sobre_mi", "experiencia", "formacion", "proyectos", "contacto"} {
+		if _, ok := crudo[k]; !ok {
+			t.Errorf("falta el campo %q en el JSON", k)
+		}
+	}
+	var vuelta CV
+	if err := json.Unmarshal(b, &vuelta); err != nil || vuelta.Experiencia[0].Empresa != "ACME" {
+		t.Errorf("el JSON no reproduce el CV: %v", err)
 	}
 }

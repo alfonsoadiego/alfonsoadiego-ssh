@@ -60,6 +60,7 @@ func main() {
 	flag.DurationVar(&cfg.Inactividad, "inactividad", entornoDur("CVSSH_INACTIVIDAD", 5*time.Minute), "cierre por inactividad")
 	dirCV := flag.String("cv-dir", entorno("CVSSH_CV_DIR", ""), "directorio con cv.en.yaml y cv.es.yaml (vacío: copias embebidas)")
 	local := flag.Bool("local", false, "ejecutar la app en esta terminal, sin servidor SSH")
+	exportar := flag.String("exportar-json", "", "escribir cv.en.json y cv.es.json en este directorio y salir (los usa la web)")
 	flag.Parse()
 	cfg.Rafaga, cfg.Intervalo = 6, 2*time.Second
 
@@ -68,6 +69,12 @@ func main() {
 		log.Fatal("No se pudo cargar el CV", "error", err)
 	}
 
+	if *exportar != "" {
+		if err := cv.ExportarJSON(cvs, *exportar); err != nil {
+			log.Fatal("No se pudo exportar el CV", "error", err)
+		}
+		return
+	}
 	if *local {
 		ejecutarLocal(cvs, cfg)
 		return

@@ -3,6 +3,7 @@
 package cv
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -15,53 +16,53 @@ import (
 )
 
 type CV struct {
-	Nombre      string     `yaml:"nombre"`
-	Titular     string     `yaml:"titular"`
-	Lema        string     `yaml:"lema"`
-	Web         string     `yaml:"web"`
-	SobreMi     SobreMi    `yaml:"sobre_mi"`
-	Experiencia []Puesto   `yaml:"experiencia"`
-	Formacion   []Estudio  `yaml:"formacion"`
-	Proyectos   []Proyecto `yaml:"proyectos"`
-	Contacto    Contacto   `yaml:"contacto"`
+	Nombre      string     `yaml:"nombre" json:"nombre"`
+	Titular     string     `yaml:"titular" json:"titular"`
+	Lema        string     `yaml:"lema" json:"lema"`
+	Web         string     `yaml:"web" json:"web"`
+	SobreMi     SobreMi    `yaml:"sobre_mi" json:"sobre_mi"`
+	Experiencia []Puesto   `yaml:"experiencia" json:"experiencia"`
+	Formacion   []Estudio  `yaml:"formacion" json:"formacion"`
+	Proyectos   []Proyecto `yaml:"proyectos" json:"proyectos"`
+	Contacto    Contacto   `yaml:"contacto" json:"contacto"`
 }
 
 type SobreMi struct {
-	Parrafos    []string `yaml:"parrafos"`
-	Habilidades []string `yaml:"habilidades"`
+	Parrafos    []string `yaml:"parrafos" json:"parrafos"`
+	Habilidades []string `yaml:"habilidades" json:"habilidades"`
 }
 
 type Puesto struct {
-	Puesto      string   `yaml:"puesto"`
-	Empresa     string   `yaml:"empresa"`
-	Periodo     string   `yaml:"periodo"`
-	Descripcion string   `yaml:"descripcion"`
-	Logros      []string `yaml:"logros"`
-	Tecnologias []string `yaml:"tecnologias"`
+	Puesto      string   `yaml:"puesto" json:"puesto"`
+	Empresa     string   `yaml:"empresa" json:"empresa"`
+	Periodo     string   `yaml:"periodo" json:"periodo"`
+	Descripcion string   `yaml:"descripcion" json:"descripcion"`
+	Logros      []string `yaml:"logros" json:"logros"`
+	Tecnologias []string `yaml:"tecnologias" json:"tecnologias"`
 }
 
 type Estudio struct {
-	Titulo  string `yaml:"titulo"`
-	Centro  string `yaml:"centro"`
-	Periodo string `yaml:"periodo"`
+	Titulo  string `yaml:"titulo" json:"titulo"`
+	Centro  string `yaml:"centro" json:"centro"`
+	Periodo string `yaml:"periodo" json:"periodo"`
 }
 
 type Proyecto struct {
-	Nombre      string   `yaml:"nombre"`
-	Descripcion string   `yaml:"descripcion"`
-	Tecnologias []string `yaml:"tecnologias"`
-	Enlace      string   `yaml:"enlace"`
+	Nombre      string   `yaml:"nombre" json:"nombre"`
+	Descripcion string   `yaml:"descripcion" json:"descripcion"`
+	Tecnologias []string `yaml:"tecnologias" json:"tecnologias"`
+	Enlace      string   `yaml:"enlace" json:"enlace"`
 }
 
 type Contacto struct {
-	Intro   string   `yaml:"intro"`
-	Enlaces []Enlace `yaml:"enlaces"`
+	Intro   string   `yaml:"intro" json:"intro"`
+	Enlaces []Enlace `yaml:"enlaces" json:"enlaces"`
 }
 
 type Enlace struct {
-	Etiqueta string `yaml:"etiqueta"`
-	Valor    string `yaml:"valor"`
-	URL      string `yaml:"url"`
+	Etiqueta string `yaml:"etiqueta" json:"etiqueta"`
+	Valor    string `yaml:"valor" json:"valor"`
+	URL      string `yaml:"url" json:"url"`
 }
 
 // Cargar lee el CV de ruta si no está vacía; si no, usa la copia embebida.
@@ -100,6 +101,25 @@ func CargarIdiomas(dir string, embebidos map[string][]byte) (map[string]*CV, err
 		cvs[l] = c
 	}
 	return cvs, nil
+}
+
+// ExportarJSON escribe cv.<idioma>.json en dir para cada CV. Es lo que
+// consume la web: el mismo contenido que el SSH, con los mismos nombres de
+// campo que el YAML.
+func ExportarJSON(cvs map[string]*CV, dir string) error {
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	for idioma, c := range cvs {
+		b, err := json.MarshalIndent(c, "", "  ")
+		if err != nil {
+			return err
+		}
+		if err := os.WriteFile(filepath.Join(dir, "cv."+idioma+".json"), append(b, '\n'), 0o644); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // TextoPlano devuelve el CV como texto sin colores, ajustado a ancho columnas,
