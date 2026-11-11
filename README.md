@@ -30,6 +30,7 @@ embebida; para cambiar el contenido sin recompilar, arranca con
 ## Probar en local
 
 ```sh
+go run . -local             # la app directamente en esta terminal, sin SSH
 go run .                     # escucha en 127.0.0.1:23234
 ssh -p 23234 localhost
 ssh -T -p 23234 localhost    # versión en texto plano
@@ -50,6 +51,7 @@ Cada opción admite también variable de entorno.
 | `-max-por-ip` | `CVSSH_MAX_POR_IP` | `3` | Sesiones simultáneas por IP |
 | `-max-total` | `CVSSH_MAX_TOTAL` | `100` | Sesiones simultáneas en total |
 | `-duracion` | `CVSSH_DURACION` | `15m` | Duración máxima de una sesión |
+| `-local` | | `false` | Ejecuta la app en la terminal propia, sin servidor |
 | `-inactividad` | `CVSSH_INACTIVIDAD` | `5m` | Cierre por inactividad |
 
 Además, cada IP puede abrir una ráfaga de 6 sesiones nuevas y, después, una

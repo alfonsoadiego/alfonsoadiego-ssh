@@ -69,11 +69,23 @@ func main() {
 	maxTotal := flag.Int("max-total", entornoInt("CVSSH_MAX_TOTAL", 100), "sesiones simultáneas en total")
 	duracion := flag.Duration("duracion", entornoDur("CVSSH_DURACION", 15*time.Minute), "duración máxima de una sesión")
 	inactividad := flag.Duration("inactividad", entornoDur("CVSSH_INACTIVIDAD", 5*time.Minute), "cierre por inactividad")
+	local := flag.Bool("local", false, "ejecutar la app en esta terminal, sin servidor SSH")
 	flag.Parse()
 
 	curriculum, err := cv.Cargar(*rutaCV, cvEmbebido)
 	if err != nil {
 		log.Fatal("No se pudo cargar el CV", "error", err)
+	}
+
+	if *local {
+		// La misma app, pero sobre la terminal propia en vez de un canal SSH.
+		// El tamaño real llega enseguida en un WindowSizeMsg.
+		r := lipgloss.DefaultRenderer()
+		m := tui.Nuevo(curriculum, r, 80, 24, *duracion, *inactividad, &tui.Estado{R: r})
+		if _, err := tea.NewProgram(m, tea.WithAltScreen()).Run(); err != nil {
+			log.Fatal("La app ha fallado", "error", err)
+		}
+		return
 	}
 
 	limitador := limite.Nuevo(*maxIP, *maxTotal)
