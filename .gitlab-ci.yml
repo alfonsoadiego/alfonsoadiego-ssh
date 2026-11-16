@@ -7,12 +7,21 @@
 #              (solo en master y en tags), y los datos del CV en JSON
 #              (paquete cv-datos) para la web, que se recompila sola
 #              (job «web»)
+#   deploy   → escribe la etiqueta de la imagen (el SHA del commit) en
+#              homelab-gitops/apps/cv-ssh/values.yaml y Argo CD la despliega
+#              (componente gitops-bump; token HOMELAB_GITOPS_TOKEN del grupo apps)
 
 stages:
   - test
   - analysis
   - build
   - publish
+  - deploy
+
+include:
+  - component: $CI_SERVER_FQDN/kubernetes/ci-components/gitops-bump@1.1.0
+    inputs:
+      app_path: apps/cv-ssh
 
 variables:
   GO_IMAGE: golang:1.27
@@ -115,8 +124,9 @@ imagen:
   before_script:
     - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
   script:
-    - docker build -t "$CI_REGISTRY_IMAGE:$VERSION" -t "$CI_REGISTRY_IMAGE:latest" .
+    - docker build -t "$CI_REGISTRY_IMAGE:$VERSION" -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA" -t "$CI_REGISTRY_IMAGE:latest" .
     - docker push "$CI_REGISTRY_IMAGE:$VERSION"
+    - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA"
     - docker push "$CI_REGISTRY_IMAGE:latest"
   rules:
     - if: $CI_COMMIT_TAG
