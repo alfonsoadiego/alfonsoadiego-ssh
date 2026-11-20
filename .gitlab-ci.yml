@@ -127,7 +127,8 @@ datos:
 # despliegue solo puede ejecutar cvssh-recibir (forced command): recibe el
 # binario por stdin, reinicia el servicio y vuelve al anterior si no arranca.
 # Variable del proyecto: VPS_SSH_KEY (tipo File, protegida, la privada
-# cvssh_despliegue_ed25519). Sin ella, el job no aparece.
+# cvssh_despliegue_ed25519, terminada en salto de línea o OpenSSH da «error in
+# libcrypto»). Sin ella, el job no aparece.
 vps:
   stage: deploy
   image: alpine:3.22
@@ -141,12 +142,10 @@ vps:
     VPS_KNOWN_HOSTS: "[62.83.119.80]:2222 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEiC6ouI1OOvK37ZMjlv1NbafPic2MPiA3d5fpPPjOV4"
   before_script:
     - apk add --no-cache openssh-client >/dev/null
-    # La interfaz de GitLab suele quitar el salto de línea final (y a veces mete
-    # \r al pegar): sin él OpenSSH da «error in libcrypto». Se normaliza aquí.
-    - tr -d '\r' < "$VPS_SSH_KEY" > clave && echo >> clave && chmod 600 clave
+    - chmod 600 "$VPS_SSH_KEY"
     - echo "$VPS_KNOWN_HOSTS" > known_hosts
   script:
-    - ssh -T -i clave -p "$VPS_PUERTO" -o UserKnownHostsFile=known_hosts -o StrictHostKeyChecking=yes -o BatchMode=yes "$VPS" < cvssh-linux-amd64
+    - ssh -T -i "$VPS_SSH_KEY" -p "$VPS_PUERTO" -o UserKnownHostsFile=known_hosts -o StrictHostKeyChecking=yes -o BatchMode=yes "$VPS" < cvssh-linux-amd64
   resource_group: vps
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $VPS_SSH_KEY
