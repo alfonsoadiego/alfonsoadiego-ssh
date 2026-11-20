@@ -82,7 +82,7 @@ cada 2 segundos.
 
 La pipeline de GitLab pasa `gofmt`, `go vet` y los tests con detector de
 carreras, manda la cobertura a SonarQube y compila binarios estáticos para
-linux/amd64 y linux/arm64. En `master` y en los tags publica:
+linux/amd64. En `master` y en los tags publica:
 
 - **Binarios** en el Package Registry (paquete genérico `cvssh`):
 
@@ -92,21 +92,23 @@ linux/amd64 y linux/arm64. En `master` y en los tags publica:
   sudo install -m 755 cvssh /usr/local/bin/cvssh
   ```
 
-- **Imagen** en el Container Registry:
+- Con el `Dockerfile` se puede construir una imagen en local; la CI ya no la
+  publica (el CV no corre en Kubernetes):
 
   ```sh
-  docker run -d --name cvssh -p 22:2222 -v cvssh:/data <registro>/apps/alfonsoadiego-ssh:latest
+  docker build -t cvssh . && docker run -d --name cvssh -p 22:2222 -v cvssh:/data cvssh
   ```
 
 La versión es el tag (`v1.0.0`) o, en `master`, `0.1.<nº de pipeline>`.
 
 ## Producción
 
-Pensado para una máquina pequeña de Hetzner: la app en el puerto 22 y el SSH
-de administración movido a otro puerto. Hay una unidad de systemd de ejemplo
+Corre en un VPS pico de netcup (stack `terraform/stacks/vps-netcup` del repo
+`infra`): la app en el puerto 22 y el SSH de administración en el 2222. El job
+`vps` de la CI le entrega cada binario nuevo. Hay una unidad de systemd de ejemplo
 en [`deploy/cvssh.service`](deploy/cvssh.service): corre con un usuario sin
 privilegios y la capacidad `CAP_NET_BIND_SERVICE` para poder abrir el 22.
 
 ```sh
-GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -o cvssh .   # o GOARCH=arm64
+GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -o cvssh .
 ```
