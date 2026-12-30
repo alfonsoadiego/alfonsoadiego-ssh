@@ -140,7 +140,14 @@ proyectos:
       with no shell or system users behind it. Built with Wish, Bubble Tea,
       Lip Gloss and Harmonica.
     tecnologias: [Go, Wish, Bubble Tea, Lip Gloss, Harmonica]
-    enlace: ssh alfonsoadiego.es
+    enlace: https://github.com/alfonsoadiego/alfonsoadiego-ssh
+  - nombre: Veloce Reader
+    descripcion: >-
+      Self-hosted speed reader for EPUB books: words appear one at a time,
+      aligned on the letter where the eye recognises them best. Imports
+      books from Calibre and remembers where you left off.
+    tecnologias: [Java, Spring Boot, PostgreSQL, Testcontainers, Pact, React]
+    enlace: https://github.com/alfonsoadiego/veloce-reader-backend
   - nombre: Training Log
     descripcion: >-
       My training calendar. The plan lives in a YAML file and activities
@@ -154,18 +161,21 @@ proyectos:
       Whisper (live or offline, telling speakers apart) and writes the
       meeting minutes with Claude. Web UI, CLI and TUI.
     tecnologias: [Python, faster-whisper, pyannote, PipeWire, Claude, Docker]
+    enlace: https://github.com/alfonsoadiego/transcriber
   - nombre: Mini Retro
     descripcion: >-
       Self-hosted collaborative retrospective board: everyone sees changes
       instantly, with configurable columns, card authorship and Keycloak
       sign-in. Only three production dependencies.
     tecnologias: [Bun, Hono, Lit, SQLite, WebSocket, Keycloak]
+    enlace: https://github.com/alfonsoadiego/mini-retro
   - nombre: Face recognition
     descripcion: >-
       Face recognition for my darktable photo catalogue: detects faces,
       clusters them by similarity (DBSCAN), lets me name each person from a
       web UI and writes the tags back to darktable. Fully local, no GPU.
     tecnologias: [Python, face_recognition, scikit-learn, Flask, Docker]
+    enlace: https://github.com/alfonsoadiego/face-recognition
   - nombre: Self-hosted cloud
     descripcion: >-
       My home lab: my own Kubernetes with GitOps, single sign-on, API
