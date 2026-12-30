@@ -225,7 +225,7 @@ func (m *Modelo) volcarContenido() {
 	lineas := strings.Split(m.contenido[m.sec], "\n")
 	visibles := len(lineas)
 	if p < 1 {
-		visibles = int(math.Ceil(p*float64(m.vp.Height+4))) + 1
+		visibles = m.vp.YOffset + int(math.Ceil(p*float64(m.vp.Height+4))) + 1
 	}
 	for i := range lineas {
 		if i >= visibles {
@@ -270,6 +270,12 @@ func (m Modelo) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.tabX, m.tabXV = m.resorte.Update(m.tabX, m.tabXV, x)
 			m.tabW, m.tabWV = m.resorte.Update(m.tabW, m.tabWV, w)
 			m.desliz, m.deslizV = m.resorte.Update(m.desliz, m.deslizV, 0)
+			if !m.animando() {
+				// El muelle nunca llega justo a 0: sin este ajuste la
+				// transición quedaría a medias y el final, en blanco.
+				m.tabX, m.tabW, m.tabXV, m.tabWV = x, w, 0, 0
+				m.desliz, m.deslizV = 0, 0
+			}
 			m.volcarContenido()
 			return m, tick(fpsAnim)
 		}

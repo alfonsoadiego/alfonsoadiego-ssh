@@ -380,3 +380,44 @@ func TestIdiomaDesconocidoCaeEnIngles(t *testing.T) {
 		t.Errorf("idioma = %q", m.Idioma())
 	}
 }
+
+// ---------- desplazamiento ----------
+
+// modeloLargo tiene en Proyectos mucho más contenido del que cabe en pantalla.
+func modeloLargo(t *testing.T) Modelo {
+	t.Helper()
+	cvs := cvsPrueba()
+	for _, c := range cvs {
+		for range 20 {
+			c.Proyectos = append(c.Proyectos, cv.Proyecto{Nombre: "Relleno", Descripcion: "Texto."})
+		}
+		c.Proyectos = append(c.Proyectos, cv.Proyecto{Nombre: "Último proyecto", Descripcion: "Fin."})
+	}
+	m := Nuevo(cvs, "es", renderer(), 120, 40, time.Hour, time.Hour, &Estado{})
+	m, _ = pulsar(m, "enter")
+	return asentar(m)
+}
+
+func TestAlBajarSeVeElFinal(t *testing.T) {
+	m := modeloLargo(t)
+	m, _ = pulsar(m, "3")
+	m = asentar(m)
+	for range 200 {
+		m, _ = pulsar(m, "j")
+	}
+	if !strings.Contains(ansi.Strip(m.View()), "Último proyecto") {
+		t.Error("al bajar hasta el final con j debería verse el último proyecto")
+	}
+}
+
+func TestAlBajarDuranteLaAnimacionHayContenido(t *testing.T) {
+	m := modeloLargo(t)
+	m, _ = pulsar(m, "3")
+	nm, _ := m.Update(tickMsg(time.Now()))
+	m = nm.(Modelo)
+	m, _ = pulsar(m, "G")
+	m = asentar(m)
+	if !strings.Contains(ansi.Strip(m.View()), "Último proyecto") {
+		t.Error("saltar al final a media animación no debería dejar la pantalla vacía")
+	}
+}
