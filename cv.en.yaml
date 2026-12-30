@@ -154,7 +154,8 @@ proyectos:
       arrive from Strava on their own (OAuth and webhook); each planned
       session is matched against what I actually did that day and marked
       as done, partial or pending. With route maps.
-    tecnologias: [Astro, Node.js, Strava API, Leaflet, YAML]
+    tecnologias: [Astro, TypeScript, SQLite, Keycloak, Strava API, Leaflet]
+    enlace: https://github.com/alfonsoadiego/training-log
   - nombre: Transcriber
     descripcion: >-
       Captures audio from any PipeWire source, transcribes it locally with

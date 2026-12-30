@@ -155,7 +155,8 @@ proyectos:
       actividades llegan solas de Strava (OAuth y webhook); cada sesión
       planificada se cuadra con lo que hice ese día y se marca como hecha,
       a medias o pendiente. Con mapa de las rutas.
-    tecnologias: [Astro, Node.js, Strava API, Leaflet, YAML]
+    tecnologias: [Astro, TypeScript, SQLite, Keycloak, Strava API, Leaflet]
+    enlace: https://github.com/alfonsoadiego/training-log
   - nombre: Transcriber
     descripcion: >-
       Captura el audio de cualquier fuente de PipeWire, lo transcribe en
