@@ -1,53 +1,41 @@
 # alfonsoadiego-ssh
 
-Mi currículum, interactivo, por SSH:
+[Español](README.es.md)
+
+My résumé, interactive, over SSH:
 
 ```sh
 ssh alfonsoadiego.es
 ```
 
-Quien se conecta entra directamente en una aplicación de terminal (sin shell
-ni usuarios de sistema detrás), hecha en Go con
-[Wish](https://github.com/charmbracelet/wish),
+You land straight in a terminal application, with no shell and no system users
+behind it. It is written in Go with [Wish](https://github.com/charmbracelet/wish),
 [Bubble Tea](https://github.com/charmbracelet/bubbletea),
-[Lip Gloss](https://github.com/charmbracelet/lipgloss) y
+[Lip Gloss](https://github.com/charmbracelet/lipgloss) and
 [Harmonica](https://github.com/charmbracelet/harmonica).
 
-- Intro con cielo de estrellas y el nombre apareciendo con un barrido.
-- Secciones (Sobre mí, Experiencia, Proyectos, Contacto) con subrayado que se
-  desliza con muelle y contenido que entra en cascada.
-- Se adapta al tamaño de la terminal: rótulo grande, nombre compacto o
-  pestañas cortas según el espacio.
-- En inglés y en español (`i` para cambiar).
-- Siete temas de color inspirados en Omarchy (Catppuccin por defecto); se
-  rotan con `r`.
-- Enlaces de contacto clicables (OSC 8) en las terminales que lo soportan.
-- Sin PTY (`ssh -T`, o con un comando) devuelve el CV en texto plano.
+- Adapts to the terminal size, from a large banner to short tabs.
+- English and Spanish (`i` to switch; the initial language comes from `LANG`).
+- Seven colour themes (`r` to rotate) and clickable links where the terminal supports them.
+- Without a PTY (`ssh -T`, or with a command) it returns the résumé as plain text.
+- Limits per IP, in total, by duration and by inactivity.
 
-## Contenido e idiomas
-
-El CV está en dos ficheros: [`cv.en.yaml`](cv.en.yaml) (inglés, el de por
-defecto) y [`cv.es.yaml`](cv.es.yaml) (español). Hay que mantener los dos con
-las mismas entradas; un test lo comprueba. Las frases de la propia interfaz
-están en `internal/textos`.
-
-La app arranca en español si el cliente manda `LANG=es_…` (muchos clientes
-SSH lo envían por defecto) y en inglés en cualquier otro caso. Con `i` se
-cambia de idioma en cualquier momento.
-
-El binario lleva copias embebidas; para cambiar el contenido sin
-recompilar, arranca con `-cv-dir /ruta` (un directorio con los dos ficheros).
-
-## Probar en local
+## Run it locally
 
 ```sh
-go run . -local             # la app directamente en esta terminal, sin SSH
-go run .                     # escucha en 127.0.0.1:23234
+go run . -local             # the app in this terminal, no SSH
+go run .                     # listens on 127.0.0.1:23234
 ssh -p 23234 localhost
-ssh -T -p 23234 localhost    # versión en texto plano
+ssh -T -p 23234 localhost    # plain text
 ```
 
-La primera vez crea la clave de host en `.ssh/cvssh_ed25519` (ignorada por git).
+The first run creates the host key in `.ssh/cvssh_ed25519`, which git ignores.
+
+## Content
+
+The résumé lives in [`cv.en.yaml`](cv.en.yaml) and [`cv.es.yaml`](cv.es.yaml). A
+test checks that both have the same entries. The binary embeds them; use
+`-cv-dir /path` to change the content without rebuilding.
 
 ## Tests
 
@@ -55,60 +43,27 @@ La primera vez crea la clave de host en `.ssh/cvssh_ed25519` (ignorada por git).
 go test -race ./...
 ```
 
-Incluyen tests de integración que levantan el servidor SSH en un puerto
-libre y se conectan con un cliente SSH real (texto plano, app, despedida,
-cierre por tiempo y límites).
+They include integration tests that start the SSH server on a free port and
+connect to it with a real SSH client.
 
-## Opciones
+## Options
 
-Cada opción admite también variable de entorno.
-
-| Opción | Entorno | Por defecto | Qué hace |
+| Flag | Environment | Default | What it does |
 |---|---|---|---|
-| `-host` | `CVSSH_HOST` | `127.0.0.1` | Dirección de escucha (`0.0.0.0` en producción) |
-| `-puerto` | `CVSSH_PUERTO` | `23234` | Puerto SSH (`22` en producción) |
-| `-cv-dir` | `CVSSH_CV_DIR` | (embebidos) | Directorio con `cv.en.yaml` y `cv.es.yaml` |
-| `-clave` | `CVSSH_CLAVE` | `.ssh/cvssh_ed25519` | Clave de host; se crea si no existe |
-| `-max-por-ip` | `CVSSH_MAX_POR_IP` | `3` | Sesiones simultáneas por IP |
-| `-max-total` | `CVSSH_MAX_TOTAL` | `100` | Sesiones simultáneas en total |
-| `-duracion` | `CVSSH_DURACION` | `15m` | Duración máxima de una sesión |
-| `-local` | | `false` | Ejecuta la app en la terminal propia, sin servidor |
-| `-inactividad` | `CVSSH_INACTIVIDAD` | `5m` | Cierre por inactividad |
+| `-host` | `CVSSH_HOST` | `127.0.0.1` | Listen address |
+| `-puerto` | `CVSSH_PUERTO` | `23234` | SSH port |
+| `-cv-dir` | `CVSSH_CV_DIR` | (embedded) | Directory with both résumé files |
+| `-clave` | `CVSSH_CLAVE` | `.ssh/cvssh_ed25519` | Host key, created if missing |
+| `-max-por-ip` | `CVSSH_MAX_POR_IP` | `3` | Concurrent sessions per IP |
+| `-max-total` | `CVSSH_MAX_TOTAL` | `100` | Concurrent sessions in total |
+| `-duracion` | `CVSSH_DURACION` | `15m` | Maximum session length |
+| `-inactividad` | `CVSSH_INACTIVIDAD` | `5m` | Idle timeout |
+| `-local` | | `false` | Run in your own terminal, without a server |
 
-Además, cada IP puede abrir una ráfaga de 6 sesiones nuevas y, después, una
-cada 2 segundos.
+## Production
 
-## Pipeline y artefactos
+It runs on a small VPS as an unprivileged user with `CAP_NET_BIND_SERVICE`, so it
+can listen on port 22; see [`deploy/cvssh.service`](deploy/cvssh.service). CI
+builds a static binary and delivers it on every push to `master`.
 
-La pipeline de GitLab pasa `gofmt`, `go vet` y los tests con detector de
-carreras, manda la cobertura a SonarQube y compila binarios estáticos para
-linux/amd64. En `master` y en los tags publica:
-
-- **Binarios** en el Package Registry (paquete genérico `cvssh`):
-
-  ```sh
-  curl -fLo cvssh --header "PRIVATE-TOKEN: <token>" \
-    "http://192.168.1.11/api/v4/projects/apps%2Falfonsoadiego-ssh/packages/generic/cvssh/<versión>/cvssh-linux-amd64"
-  sudo install -m 755 cvssh /usr/local/bin/cvssh
-  ```
-
-- Con el `Dockerfile` se puede construir una imagen en local; la CI ya no la
-  publica (el CV no corre en Kubernetes):
-
-  ```sh
-  docker build -t cvssh . && docker run -d --name cvssh -p 22:2222 -v cvssh:/data cvssh
-  ```
-
-La versión es el tag (`v1.0.0`) o, en `master`, `0.1.<nº de pipeline>`.
-
-## Producción
-
-Corre en un VPS pico de netcup (stack `terraform/stacks/vps-netcup` del repo
-`infra`): la app en el puerto 22 y el SSH de administración en el 2222. El job
-`vps` de la CI le entrega cada binario nuevo. Hay una unidad de systemd de ejemplo
-en [`deploy/cvssh.service`](deploy/cvssh.service): corre con un usuario sin
-privilegios y la capacidad `CAP_NET_BIND_SERVICE` para poder abrir el 22.
-
-```sh
-GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -o cvssh .
-```
+This repository is a mirror of my self-hosted GitLab.
